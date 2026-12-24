@@ -1,6 +1,7 @@
 import * as Regras from "@sprintos/regras";
 import { historicoDa } from "../consultas/previsao.ts";
 import { ESTADOS, abertas, membros, metaDe, nomeSprint, numeros } from "../consultas/sprints.ts";
+import { featuresDoCard } from "../consultas/safe.ts";
 import { banco } from "../dados.ts";
 import { avisar, confirmar, dialogo } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
@@ -243,6 +244,7 @@ export function abrirCard(id: string) {
     };
     const novo = h("input", { "aria-label": "Novo comentário", placeholder: "Registrar acompanhamento" }),
       r = banco.um("reuniao", c.reuniao),
+      fs = featuresDoCard(c),
       y = corpo.scrollTop;
     corpo.replaceChildren(
       ...[
@@ -314,6 +316,17 @@ export function abrirCard(id: string) {
                 .map((p) => h("option", { value: p.id, selected: p.id === c.projeto }, p.nome)),
             ),
           ),
+          fs.length > 0 &&
+            h(
+              "label",
+              "Feature",
+              h(
+                "select",
+                { onchange: (e) => salvar({ feature: e.target.value || null }) },
+                h("option", { value: "" }, "Sem feature"),
+                fs.map((f) => h("option", { value: f.id, selected: f.id === c.feature }, f.nome)),
+              ),
+            ),
           h(
             "label",
             "Prazo",

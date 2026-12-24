@@ -167,6 +167,8 @@ export interface Card extends Registro {
   logs: Comentario[];
   transbordos: number;
   ordem?: number;
+  /** SAFe: a feature que este card ajuda a entregar. */
+  feature?: string | null;
   estimativa?: number;
   extra?: number;
 }
@@ -187,6 +189,45 @@ export interface Objetivo extends Registro {
   extra: number;
 }
 
+/** SAFe: algo útil para quem usa, que cabe num PI e se divide em cards. Notas relativas, de 1 a 20. */
+export interface Feature extends Registro {
+  projeto: string;
+  nome: string;
+  /** Hipótese de benefício: o que melhora, e para quem. */
+  beneficio: string;
+  /** Critérios de aceite. */
+  aceite: string;
+  valor: number;
+  urgencia: number;
+  /** Quanto reduz de risco ou abre de oportunidade. */
+  reducao: number;
+  tamanho: number;
+  /** Iteração em que está prevista; dela vem também a equipe. */
+  sprint: string | null;
+}
+
+/** SAFe: o que uma equipe precisa receber de outra. */
+export interface Dependencia extends Registro {
+  projeto: string;
+  nome: string;
+  /** Equipe que precisa. */
+  equipe: string;
+  /** Equipe que entrega; vazio = alguém de fora. */
+  de: string;
+  ate: Dia;
+  /** Hora em que foi entregue; 0 = pendente. */
+  feita: Instante;
+}
+
+/** Tratamento do risco (ROAM): resolvido, com dono, aceito ou mitigado. Vazio = ainda não discutido. */
+export type Tratamento = "" | "resolvido" | "dono" | "aceito" | "mitigado";
+export interface Risco extends Registro {
+  projeto: string;
+  nome: string;
+  tratamento: Tratamento;
+  dono: string;
+}
+
 /** Tipo de registro e o formato dele. */
 export interface Registros {
   projeto: Projeto;
@@ -202,6 +243,9 @@ export interface Registros {
   ausencia: Ausencia;
   feedback: Feedback;
   objetivo: Objetivo;
+  feature: Feature;
+  dependencia: Dependencia;
+  risco: Risco;
 }
 export type Tipo = keyof Registros;
 

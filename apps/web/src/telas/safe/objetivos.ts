@@ -1,8 +1,9 @@
-import { banco } from "../dados.ts";
-import { dialogo } from "../nucleo/avisos.ts";
-import { bt, h } from "../nucleo/dom.ts";
-import { desenhar } from "../nucleo/navegacao.ts";
-import { junta } from "../nucleo/texto.ts";
+import { previsibilidade } from "@sprintos/regras";
+import { banco } from "../../dados.ts";
+import { dialogo } from "../../nucleo/avisos.ts";
+import { bt, h } from "../../nucleo/dom.ts";
+import { desenhar } from "../../nucleo/navegacao.ts";
+import { junta } from "../../nucleo/texto.ts";
 import type { Objetivo, Projeto } from "@sprintos/regras";
 
 /** SAFe: objetivos do PI, com o valor combinado e o entregue. Os não comprometidos somam no entregue, mas não no combinado. */
@@ -11,17 +12,10 @@ export function objetivos(p: Projeto) {
       .todos("objetivo")
       .filter((o) => o.projeto === p.id)
       .sort((a, b) => a.extra - b.extra || a.criado - b.criado),
-    plano = l.filter((o) => !o.extra).reduce((a, o) => a + o.valor, 0),
-    real = l.reduce((a, o) => a + (o.real || 0), 0);
+    feito = previsibilidade(l);
   return h(
     "section",
-    h(
-      "h2.sec",
-      junta(
-        "Objetivos do PI",
-        l.some((o) => o.real > 0) && plano > 0 && "previsibilidade de " + Math.round((real / plano) * 100) + "%",
-      ),
-    ),
+    h("h2.sec", junta("Objetivos do PI", feito !== null && `previsibilidade de ${feito}%`)),
     l.length
       ? h(
           "div.grade",

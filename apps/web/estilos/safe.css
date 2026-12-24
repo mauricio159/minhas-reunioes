@@ -1,0 +1,33 @@
+/* Planejamento do PI */
+.quadro {
+  display: grid;
+  gap: 1px;
+  overflow-x: auto;
+  border-radius: 20px;
+  background: var(--trilho);
+}
+.quadro > * {
+  padding: 12px;
+  background: var(--cartao);
+}
+.quadro .cab {
+  font-weight: 600;
+  font-size: 15px;
+}
+.quadro .cab small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--suave);
+}
+.quadro .celula {
+  background: var(--fundo);
+}
+.quadro .celula .cartao:first-child {
+  margin-top: 0;
+}
+.quadro .espera {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--alertatexto);
+}

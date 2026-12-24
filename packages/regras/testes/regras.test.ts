@@ -141,6 +141,25 @@ describe("tempo e nota do card", () => {
     assert.equal(R.conferir(card({ inicio: 5, fim: 3 })), "O fim está antes de uma etapa anterior"));
 });
 
+describe("SAFe", () => {
+  test("prioridade: custo de esperar sobre o tamanho", () => {
+    assert.equal(R.wsjf({ valor: 8, urgencia: 5, reducao: 3, tamanho: 2 }), 8);
+    assert.equal(R.wsjf({ valor: 8, urgencia: 5, reducao: 3, tamanho: 0 }), 0);
+  });
+  test("previsibilidade: o não comprometido só soma no entregue", () => {
+    const o = (valor: number, real: number, extra = 0) => ({ valor, real, extra });
+    assert.equal(R.previsibilidade([o(8, 7), o(5, 5), o(3, 1, 1)]), 100);
+    assert.equal(R.previsibilidade([o(8, 4)]), 50);
+    assert.equal(R.previsibilidade([o(8, 0)]), null, "ainda não avaliado");
+  });
+  test("dependência atrasa no dia seguinte ao combinado", () => {
+    const agora = t("2026-12-24T10:00");
+    assert.equal(R.dependenciaAtrasada({ ate: "2026-12-24", feita: 0 }, agora), false);
+    assert.equal(R.dependenciaAtrasada({ ate: "2026-12-23", feita: 0 }, agora), true);
+    assert.equal(R.dependenciaAtrasada({ ate: "2026-12-23", feita: 5 }, agora), false);
+  });
+});
+
 describe("previsão", () => {
   const noDia = (d: string) => {
     const c = R.capacidade(d, d, jornada, EQUIPE, [], []);

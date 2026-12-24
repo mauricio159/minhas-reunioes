@@ -73,7 +73,8 @@ export class Banco {
     if (t === "projeto") {
       for (const f of ["reuniao", "nota", "tarefa", "sprint", "card"] as const)
         for (const y of ligados(f, "projeto")) this.gravar(f, { id: y.id, projeto: null });
-      for (const y of ligados("objetivo", "projeto")) this.apagar("objetivo", y.id);
+      for (const f of ["objetivo", "feature", "dependencia", "risco"] as const)
+        for (const y of ligados(f, "projeto")) this.apagar(f, y.id);
     }
     if (t === "reuniao") {
       for (const n of ligados("nota", "reuniao")) this.apagar("nota", n.id);
@@ -85,6 +86,13 @@ export class Banco {
       for (const f of ["card", "feedback"] as const) for (const y of ligados(f, "sprint")) this.apagar(f, y.id);
     if (t === "membro")
       for (const f of ["ausencia", "feedback"] as const) for (const y of ligados(f, "membro")) this.apagar(f, y.id);
+    if (t === "feature") for (const y of ligados("card", "feature")) this.gravar("card", { id: y.id, feature: null });
+    if (t === "sprint")
+      for (const y of ligados("feature", "sprint")) this.gravar("feature", { id: y.id, sprint: null });
+    if (t === "equipe")
+      for (const y of this.todos("dependencia"))
+        if (y.equipe === id || y.de === id)
+          this.gravar("dependencia", { id: y.id, ...(y.equipe === id ? { equipe: "" } : { de: "" }) });
     if (t === "anexo") {
       const { drive } = x as Registros["anexo"];
       if (drive) this.aoApagarAnexo(drive);

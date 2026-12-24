@@ -1,6 +1,7 @@
 import * as Regras from "@sprintos/regras";
 import { atrasada, tarefas } from "./agenda.ts";
 import { abertas, cardsDe, membros, metaDe, numeros, projetoDoCard, reunioesDa, sprintsDe } from "./sprints.ts";
+import { dependenciasDe, riscosDe } from "./safe.ts";
 import { banco } from "../dados.ts";
 import { conta, dataCurta, hs } from "../nucleo/texto.ts";
 import type {
@@ -189,7 +190,11 @@ export function preverProjeto(p: Projeto) {
     melhor = ultimo(fins[0]),
     provavel = ultimo(fins[1]),
     vazia = !es.length || !total;
+  const esperas = p.modelo === "safe" ? dependenciasDe(p).filter((d) => Regras.dependenciaAtrasada(d)).length : 0,
+    riscos = p.modelo === "safe" ? riscosDe(p).filter(Regras.riscoAberto).length : 0;
   if (travados) motivos.push(conta(travados, "card bloqueado", "cards bloqueados"));
+  if (esperas) motivos.push(conta(esperas, "dependência atrasada", "dependências atrasadas"));
+  if (riscos) motivos.push(conta(riscos, "risco sem tratamento", "riscos sem tratamento"));
   if (atrasadas) motivos.push(conta(atrasadas, "tarefa atrasada", "tarefas atrasadas"));
   if (!vazia && !p.escopo) motivos.push("Considera só os cards já criados. Informe o total previsto em Editar");
   const z: Zona | "" = p.fim
@@ -201,7 +206,7 @@ export function preverProjeto(p: Projeto) {
           ? "atencao"
           : "seguro"
       : prazo
-        ? Regras.zona(melhor, provavel, prazo, hoje, abertos, travados)
+        ? Regras.zona(melhor, provavel, prazo, hoje, abertos, travados + esperas)
         : "";
   return { z, melhor, provavel, vazia, abertos, falta: abertos, feitos, total, motivos, prazo, n };
 }

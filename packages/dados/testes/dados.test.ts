@@ -47,9 +47,12 @@ describe("banco", () => {
     const p = banco.gravar("projeto", { nome: "P" }),
       t = banco.gravar("tarefa", { titulo: "T", projeto: p.id });
     banco.gravar("objetivo", { nome: "O", projeto: p.id });
+    const f = banco.gravar("feature", { nome: "F", projeto: p.id }),
+      c = banco.gravar("card", { nome: "C", projeto: p.id, feature: f.id });
     banco.apagar("projeto", p.id);
     assert.equal(banco.um("tarefa", t.id)?.projeto, null);
-    assert.equal(banco.todos("objetivo").length, 0);
+    assert.equal(banco.todos("objetivo").length + banco.todos("feature").length, 0);
+    assert.equal(banco.um("card", c.id)?.feature, null, "o card fica, sem a feature");
     sinc.sair();
   });
   test("apagar a equipe leva pessoas, sprints e cards", () => {

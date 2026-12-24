@@ -1,4 +1,5 @@
-import { topo } from "../componentes/basicos.ts";
+import { ui } from "../nucleo/estado.ts";
+import { abas, topo } from "../componentes/basicos.ts";
 import { painel } from "../componentes/detalhe.ts";
 import { blocoPrevisao, resumoSprint } from "../componentes/previsao.ts";
 import { atrasada } from "../consultas/agenda.ts";
@@ -12,10 +13,11 @@ import { conta, curto, deData, diaHora, junta, longo, paraCampo } from "../nucle
 import { item, montar } from "./linha-do-tempo.ts";
 import { pdf } from "./pdf.ts";
 import { editarReuniao } from "./reunioes.ts";
-import { objetivos } from "./safe.ts";
+import { planoDoPi } from "./safe/index.ts";
 import { sprintNoProjeto } from "./sprint.ts";
 import { novaTarefa } from "./tarefas.ts";
-import type { Projeto } from "@sprintos/regras";
+import type { Filho } from "../nucleo/dom.ts";
+import type { Projeto, Tarefa } from "@sprintos/regras";
 
 export function editarProjeto(p: Projeto | null) {
   dialogo(
@@ -142,7 +144,24 @@ export function telaProjeto(p: Projeto) {
           : "Ainda sem sprint encerrada: usa a meta de horas",
         "Andamento",
       ),
-    p.modelo === "safe" && objetivos(p),
+    safe &&
+      abas(
+        [
+          ["", "Andamento"],
+          ["pi", "Planejamento do PI"],
+        ],
+        ui.tela.tipo || "",
+        (v) => ir({ v: "projeto", id: p.id, tipo: v }),
+        "Parte do projeto",
+      ),
+    ...(safe && ui.tela.tipo === "pi" ? planoDoPi(p) : andamento(p, ts, ok)),
+  ];
+}
+
+/** Tarefas, sprints e linha do tempo do projeto. */
+function andamento(p: Projeto, ts: Tarefa[], ok: number): Filho[] {
+  const safe = p.modelo === "safe";
+  return [
     ts.length > 0 &&
       ts.length <= 24 &&
       h(

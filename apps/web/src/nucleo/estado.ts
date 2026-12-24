@@ -7,7 +7,7 @@ export type NomeTela =
 export interface Tela {
   v: NomeTela;
   id?: string;
-  /** Na linha do tempo: "sprint" ou "projeto". */
+  /** Na linha do tempo: "sprint" ou "projeto". No projeto SAFe: "pi" para o planejamento. */
   tipo?: string;
 }
 
