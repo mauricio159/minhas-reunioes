@@ -1,10 +1,12 @@
 import * as Regras from "@sprintos/regras";
 import { atrasada, tarefas } from "./agenda.ts";
+import { ausenciasDe, timeAberto, timeDe } from "./pessoas.ts";
 import { abertas, cardsDe, membros, metaDe, numeros, projetoDoCard, reunioesDa, sprintsDe } from "./sprints.ts";
 import { dependenciasDe, riscosDe } from "./safe.ts";
 import { banco } from "../dados.ts";
 import { conta, dataCurta, hs } from "../nucleo/texto.ts";
 import type {
+  Alocacao,
   Carga,
   Card,
   Dia,
@@ -24,7 +26,7 @@ export const gasto = (c: Card, t: Tempos) => t.conta + (Number(c.extra) || 0);
 /** O que as sprints encerradas da equipe ensinam sobre custo por card. Iteração de IP não entra. */
 export function historicoDa(eq: Equipe, antes: Dia | "", meta: number) {
   const ms = membros(eq),
-    au = banco.todos("ausencia");
+    au = ausenciasDe(ms);
   return Regras.historico(
     sprintsDe(eq)
       .filter((x) => x.encerrada && !x.ip && (!antes || x.inicio < antes))
@@ -32,7 +34,7 @@ export function historicoDa(eq: Equipe, antes: Dia | "", meta: number) {
       .map((x) => {
         const cs = cardsDe(x.id);
         return {
-          livre: Regras.capacidade(x.inicio, x.fim, eq, ms, au, reunioesDa(eq, x.inicio, x.fim)).livre,
+          livre: Regras.capacidade(x.inicio, x.fim, eq, ms, au, reunioesDa(eq, x.inicio, x.fim), timeDe(x)).livre,
           extra: cs.reduce((a, c) => a + (Number(c.extra) || 0), 0),
           levou: x.levou || 0,
           horas: cs
@@ -46,11 +48,11 @@ export function historicoDa(eq: Equipe, antes: Dia | "", meta: number) {
 }
 
 /** Horas livres da equipe em cada dia, de hoje em diante, sem ausências e reuniões. */
-export function livrePorDia(eq: Equipe, folga: (d: Dia) => boolean = () => false) {
+export function livrePorDia(eq: Equipe, time?: Alocacao[], folga: (d: Dia) => boolean = () => false) {
   const agora = Date.now(),
     hoje = Regras.chave(agora),
     ms = membros(eq),
-    au = banco.todos("ausencia"),
+    au = ausenciasDe(ms),
     sobra = Regras.sobraHoje(agora, eq),
     porDia = new Map<Dia, Reuniao[]>(),
     feito = new Map<Dia, Livre>();
@@ -62,7 +64,7 @@ export function livrePorDia(eq: Equipe, folga: (d: Dia) => boolean = () => false
     if (pronto) return pronto;
     const c = folga(d)
         ? { livre: 0, porMembro: new Map<string, number>() }
-        : Regras.capacidade(d, d, eq, ms, au, porDia.get(d) || []),
+        : Regras.capacidade(d, d, eq, ms, au, porDia.get(d) || [], time),
       k = d === hoje ? sobra : 1;
     const r: Livre = { total: c.livre * k, por: new Map([...c.porMembro].map(([m, h]) => [m, h * k])) };
     feito.set(d, r);
@@ -97,7 +99,7 @@ export function prever(s: Sprint, eq: Equipe, n = numeros(s, eq)) {
   const hoje = Regras.chave(Date.now()),
     de = hoje > s.inicio ? hoje : s.inicio,
     hist = historicoDa(eq, s.inicio, n.real ?? n.meta),
-    noDia = livrePorDia(eq);
+    noDia = livrePorDia(eq, timeDe(s));
   const a = cargas(n.cs, n.tarefas, eq, hist, false),
     b = cargas(n.cs, n.tarefas, eq, hist, true),
     melhor = Regras.termino(a, de, noDia),
@@ -114,7 +116,7 @@ export function prever(s: Sprint, eq: Equipe, n = numeros(s, eq)) {
       pode = ate.reduce((x, d) => x + (noDia(d).por.get(m.id) || 0), 0);
     if (tem > pode + 0.05 && hoje <= s.fim)
       motivos.push(
-        m.status === "ATIVO"
+        m.status === "ATIVO" || pode > 0
           ? `${m.nome} tem ${hs(tem)} de trabalho para ${hs(pode)} livres`
           : `${m.nome} não está ativo e tem ${hs(tem)} de trabalho`,
       );
@@ -152,7 +154,8 @@ export function preverProjeto(p: Projeto) {
     atrasadas = ts.filter(atrasada).length,
     travados = cs.filter(Regras.bloqueado).length,
     total = Math.max(cs.length, Number(p.escopo) || 0),
-    porVir = total - cs.length,
+    // Do backlog ainda não se sabe a equipe: entra como trabalho por vir.
+    porVir = total - cs.length + cs.filter((c) => !c.sprint && !c.equipe && c.status !== "DONE").length,
     abertos = total - feitos,
     prazo = p.prazo ? Regras.chave(p.prazo) : "",
     motivos: string[] = [];
@@ -174,7 +177,9 @@ export function preverProjeto(p: Projeto) {
           (c) => c.equipe === eq.id && c.status !== "DONE" && (ab.has(c.sprint) || projetoDoCard(c)?.id === p.id),
         ),
       hist = historicoDa(eq, "", metaDe(usadas.find((s) => s.equipe === eq.id)));
-    const noDia = livrePorDia(eq, (d) => ip.some((s) => s.equipe === eq.id && s.inicio <= d && d <= s.fim)),
+    const noDia = livrePorDia(eq, timeAberto(eq), (d) =>
+        ip.some((s) => s.equipe === eq.id && s.inicio <= d && d <= s.fim),
+      ),
       outros = dela.filter((c) => projetoDoCard(c)?.id !== p.id).length;
     n = Math.max(n, hist.n);
     if (outros) motivos.push(`${eq.nome} também tem ${conta(outros, "card", "cards")} de outros projetos`);
@@ -212,9 +217,19 @@ export function preverProjeto(p: Projeto) {
 }
 
 /** Quantos cards cabem entre duas datas, pelo que a equipe já entregou. */
-export function cabem(eq: Equipe, de: Dia | undefined, ate: Dia | undefined, meta: number) {
+export function cabem(
+  eq: Equipe,
+  de: Dia | undefined,
+  ate: Dia | undefined,
+  meta: number,
+  time?: Alocacao[],
+  mais = 0,
+) {
   if (!de || !ate || ate < de) return null;
   const hist = historicoDa(eq, "", meta),
-    cap = Regras.capacidade(de, ate, eq, membros(eq), banco.todos("ausencia"), reunioesDa(eq, de, ate));
-  return { ...Regras.compromisso(cap.livre, hist), hist, livre: cap.livre };
+    ms = membros(eq),
+    cap = Regras.capacidade(de, ate, eq, ms, ausenciasDe(ms), reunioesDa(eq, de, ate), time);
+  // `mais`: horas por dia de quem ainda vai entrar na equipe.
+  const livre = cap.livre + mais * Regras.diasUteis(de, ate, eq);
+  return { ...Regras.compromisso(livre, hist), hist, livre };
 }

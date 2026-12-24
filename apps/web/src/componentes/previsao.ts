@@ -5,6 +5,7 @@ import { banco } from "../dados.ts";
 import { Formulario } from "../nucleo/avisos.ts";
 import { h } from "../nucleo/dom.ts";
 import { conta, hs, junta } from "../nucleo/texto.ts";
+import { horasDeFora, lerTime } from "./time-da-sprint.ts";
 import type { Equipe, Sprint } from "@sprintos/regras";
 import type { Numeros } from "../consultas/sprints.ts";
 import type { PrevisaoSprint, PrevisaoProjeto, Situavel } from "../consultas/previsao.ts";
@@ -59,11 +60,21 @@ export function dicaCompromisso(eq: Equipe, meta: number, leva = 0) {
     pintar = () => {
       const f = p.closest("form"),
         d = f && new Formulario(f),
-        c = d && cabem(eq, d.get("inicio"), d.get("fim"), Number(d.get("meta")) || meta);
+        time = d ? lerTime(d, eq) : [],
+        c =
+          d &&
+          cabem(
+            eq,
+            d.get("inicio"),
+            d.get("fim"),
+            Number(d.get("meta")) || meta,
+            time.length ? time : [{ m: "", h: 0 }],
+            horasDeFora(d),
+          );
       if (!c) return;
       p.replaceChildren(
         !c.livre
-          ? "Sem devs ativos ou horas livres nestas datas."
+          ? "Sem devs no time ou sem horas livres nestas datas."
           : d.get("ip")
             ? "Iteração de IP: reserve para inovação, correções e o próximo planejamento, sem novos compromissos."
             : `${hs(c.livre)} livres. Compromisso seguro: até ${conta(c.seguro, "card", "cards")}; limite: ${c.limite}. ${c.hist.n ? "Pela média de " + conta(c.hist.n, "sprint encerrada", "sprints encerradas") + "." : "Ainda sem histórico: usa a meta de horas."}${leva ? ` ${conta(leva, "card já vem", "cards já vêm")} desta sprint.` : ""}`,

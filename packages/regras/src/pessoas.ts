@@ -65,3 +65,6 @@ export function membroDa(r: Encontro, membros: Membro[]) {
   const l = presentes(r, membros);
   return l.length === 1 ? l[0] : null;
 }
+
+/** O que há de comum entre os lugares da mesma pessoa em várias equipes. */
+export const chavePessoa = (m: Pick<Membro, "id" | "pessoa">) => m.pessoa || m.id;

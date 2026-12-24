@@ -234,3 +234,34 @@ describe("previsão", () => {
       fim: "2027-01-01",
     }));
 });
+
+describe("pessoas em várias equipes e alocação", () => {
+  const cap = (time?: R.Alocacao[], faltas: R.Ausencia[] = []) =>
+    R.capacidade("2026-12-07", "2026-12-11", { ...jornada, horas: 8 }, EQUIPE, faltas, [], time);
+  test("sem alocação, todo dev ativo; com alocação, só quem está nela", () => {
+    assert.equal(cap().livre, 80);
+    assert.equal(cap([]).livre, 80);
+    assert.equal(cap([{ m: "a", h: 4 }]).livre, 20);
+    assert.equal(cap([{ m: "a", h: 12 }]).livre, 40, "ninguém passa de 8 h por dia");
+    assert.equal(cap([{ m: "c", h: 8 }]).livre, 0, "QA não entra na conta dos devs");
+  });
+  test("a ausência pesa em cada equipe só pela parte dela", () => {
+    const falta = [{ membro: "a", de: "2026-12-07", ate: "2026-12-07", horas: 8 }] as R.Ausencia[];
+    assert.equal(cap([{ m: "a", h: 4 }], falta).livre, 16);
+    assert.equal(cap([{ m: "a", h: 8 }], falta).livre, 32);
+  });
+  test("quem saiu da equipe continua nos números da sprint em que foi alocado", () => {
+    const saiu = [{ ...EQUIPE[0]!, status: "INATIVO" as const }];
+    assert.equal(R.capacidade("2026-12-07", "2026-12-11", jornada, saiu, [], [], [{ m: "a", h: 8 }]).livre, 40);
+  });
+  test("a mesma pessoa em equipes diferentes", () => {
+    assert.equal(R.chavePessoa({ id: "a" }), "a");
+    assert.equal(R.chavePessoa({ id: "z", pessoa: "a" }), "a");
+  });
+});
+
+test("de onde a tarefa veio", () => {
+  assert.equal(R.origem({ reuniao: null }), "pontual");
+  assert.equal(R.origem({ reuniao: "r" }), "reuniao");
+  assert.equal(R.origem({ reuniao: "r", tipo: "sustentacao" }), "sustentacao");
+});

@@ -4,6 +4,7 @@ import { seloZona } from "../componentes/previsao.ts";
 import { prever, textoPrevisao } from "../consultas/previsao.ts";
 import {
   ESTADOS,
+  backlogDe,
   equipe,
   membros,
   nomeMembro,
@@ -13,12 +14,12 @@ import {
   sprintAtual,
 } from "../consultas/sprints.ts";
 import { banco } from "../dados.ts";
-import { $, h } from "../nucleo/dom.ts";
+import { $, bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
 import { desenhar, ir } from "../nucleo/navegacao.ts";
 import { conta, curto, hs, junta } from "../nucleo/texto.ts";
 import { abrirCard, gravarCard, mudarStatus, passou } from "./card.ts";
-import { dentroDaSprint, semEquipe, semSprint } from "./painel.ts";
+import { dentroDaSprint, semEquipe, semSprint } from "./painel/sprint.ts";
 import type { Card, Equipe, Membro, Status } from "@sprintos/regras";
 import type { Numeros } from "../consultas/sprints.ts";
 
@@ -104,6 +105,11 @@ export function telaBoard() {
       },
       campo,
       h("button.bt.azul", { type: "submit" }, "Criar card"),
+      bt(
+        junta("Backlog", backlogDe(s.projeto).length || ""),
+        () => ir({ v: "backlog", id: s.projeto || undefined }),
+        "suave",
+      ),
     ),
     h("div.board", (Object.keys(ESTADOS) as Status[]).map(coluna)),
     dentroDaSprint(s, n),
@@ -129,6 +135,7 @@ export function cardBoard(c: Card, n: Numeros, eq: Equipe) {
     ),
     h(
       "div.selos",
+      h("span.etiqueta.tipo", "Card"),
       tr && selo("Bloqueado", "ruim"),
       c.retrabalhos?.length > 0 && selo(conta(c.retrabalhos.length, "bug", "bugs")),
       c.transbordos > 0 && selo("Veio da sprint anterior"),

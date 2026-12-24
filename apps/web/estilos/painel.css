@@ -1,0 +1,286 @@
+/* Painel por nível, tabelas e gráficos de evolução */
+.nivel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 8px;
+}
+.nivel-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+.nivel-topo h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+h3.sub {
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.tabela {
+  overflow-x: auto;
+  border-radius: 16px;
+  background: var(--cartao);
+}
+.tabela table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.tabela th,
+.tabela td {
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: middle;
+  min-width: 90px;
+  max-width: 280px;
+}
+.tabela thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--suave);
+  white-space: nowrap;
+  border-bottom: 1px solid var(--trilho);
+}
+.tabela tbody th {
+  font-weight: 600;
+  min-width: 140px;
+}
+.tabela tbody tr + tr > * {
+  border-top: 1px solid var(--neutro);
+}
+.tabela tbody button {
+  min-height: 32px;
+  padding: 0;
+  font-weight: 600;
+  text-align: left;
+  color: var(--azultexto);
+}
+.tabela tbody button:hover {
+  text-decoration: underline;
+}
+.tabela tr.atual {
+  background: var(--azulsuave);
+}
+.colunas-g {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 190px;
+}
+.colunas-g > div {
+  flex: 1 1 0;
+  max-width: 88px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 13px;
+}
+.colunas-g b {
+  font-weight: 600;
+}
+.colunas-g span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--suave);
+  padding-top: 6px;
+}
+.haste {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--trilho);
+}
+.haste i {
+  width: 24px;
+  background: var(--dev);
+}
+.haste i:first-child {
+  border-radius: 4px 4px 0 0;
+}
+.haste i.dois {
+  background: var(--tar);
+}
+.legenda {
+  display: flex;
+  gap: 16px;
+  margin: -6px 0 10px;
+  font-size: 13px;
+}
+.legenda span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: var(--dev);
+}
+.legenda .dois::before {
+  background: var(--tar);
+}
+.tendencia {
+  padding: 22px 14px 0 6px;
+}
+.tendencia .area {
+  position: relative;
+  height: 140px;
+  border-bottom: 1px solid var(--trilho);
+}
+.tendencia svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tendencia path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.tendencia .traco {
+  stroke: var(--dev);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.tendencia path.alvo {
+  stroke: var(--suave);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.tendencia span.alvo {
+  position: absolute;
+  left: 0;
+  transform: translateY(-100%);
+  font-size: 12px;
+  color: var(--suave);
+}
+.ponto {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  margin: -16px;
+  display: grid;
+  place-items: center;
+}
+.ponto::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--dev);
+  box-shadow: 0 0 0 2px var(--cartao);
+}
+.ponto b {
+  position: absolute;
+  bottom: 24px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--cartao);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+}
+.ponto.dito b,
+.ponto:hover b,
+.ponto:focus-visible b {
+  opacity: 1;
+}
+.ponto:hover {
+  z-index: 1;
+}
+.eixo {
+  position: relative;
+  height: 26px;
+}
+.eixo span {
+  position: absolute;
+  top: 6px;
+  transform: translateX(-50%);
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--suave);
+}
+/* Quem entra na sprint */
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+legend {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.alocado {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--neutro);
+}
+.alocado > input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+}
+.alocado > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.alocado b {
+  display: block;
+  font-weight: 600;
+}
+.alocado small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--suave);
+}
+.alocado small.ruim {
+  color: var(--alertatexto);
+}
+.horas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 400;
+  font-size: 14px;
+}
+.horas input {
+  width: 76px;
+  min-height: 44px;
+  margin: 0;
+}
+fieldset select.curto {
+  margin-top: 10px;
+}
+.cartao.lugar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.lugar small {
+  display: block;
+}

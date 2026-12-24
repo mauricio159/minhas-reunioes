@@ -10,6 +10,7 @@ export const DA_SPRINT: Tipo[] = [
   "card",
   "ausencia",
   "feedback",
+  "combinado",
   "objetivo",
   "feature",
   "dependencia",

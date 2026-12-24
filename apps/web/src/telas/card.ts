@@ -2,6 +2,7 @@ import * as Regras from "@sprintos/regras";
 import { historicoDa } from "../consultas/previsao.ts";
 import { ESTADOS, abertas, membros, metaDe, nomeSprint, numeros } from "../consultas/sprints.ts";
 import { featuresDoCard } from "../consultas/safe.ts";
+import { naEquipe } from "../consultas/pessoas.ts";
 import { banco } from "../dados.ts";
 import { avisar, confirmar, dialogo } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
@@ -13,27 +14,35 @@ import type { Mudanca } from "@sprintos/dados";
 /** Quais partes do card a pessoa deixou abertas. */
 const aberto = { datas: false, reg: false };
 
+const EM_BRANCO = {
+  dev: "",
+  qa: "",
+  reuniao: null,
+  status: "TODO",
+  inicio: 0,
+  fim: 0,
+  qaIni: 0,
+  qaFim: 0,
+  prazo: 0,
+  bloqueios: [],
+  retrabalhos: [],
+  logs: [],
+  transbordos: 0,
+} satisfies Mudanca<"card">;
+
 /** Cria um card na sprint, com o que não foi informado em branco. */
 export const gravarCard = (x: Mudanca<"card">, s: Sprint) =>
   banco.gravar("card", {
+    ...EM_BRANCO,
     sprint: s.id,
     equipe: s.equipe,
-    dev: "",
-    qa: "",
-    reuniao: null,
-    status: "TODO",
-    inicio: 0,
-    fim: 0,
-    qaIni: 0,
-    qaFim: 0,
-    prazo: 0,
-    bloqueios: [],
-    retrabalhos: [],
-    logs: [],
-    transbordos: 0,
     ...x,
     projeto: x.projeto || s.projeto || null,
   });
+
+/** Card planejado, ainda sem sprint nem equipe. */
+export const gravarNoBacklog = (x: Mudanca<"card">) =>
+  banco.gravar("card", { ...EM_BRANCO, sprint: "", equipe: "", projeto: null, ...x });
 
 /** Avisa, sem impedir, quando o card novo passa do que é seguro. */
 export function passou(s: Sprint) {
@@ -62,7 +71,8 @@ export function criarCard(x: Mudanca<"card">, eqId?: string | null | undefined, 
           ? daEquipe[0]
           : null;
   const fazer = (y: Sprint) => {
-    if (dono && dono !== y.equipe) x = { ...x, dev: "" };
+    // A pessoa pode estar nas duas equipes: vale o lugar dela na da sprint.
+    if (dono && dono !== y.equipe) x = { ...x, dev: naEquipe(x.dev, y.equipe)?.id || "" };
     const c = gravarCard(x, y);
     depois?.();
     desenhar();
@@ -257,21 +267,22 @@ export function abrirCard(id: string) {
           }),
           bt("Fechar", () => d.close()),
         ),
-        h(
-          "div.abas",
-          { role: "group", "aria-label": "Status" },
-          (Object.keys(ESTADOS) as Status[]).map((k) =>
-            h(
-              "button",
-              {
-                type: "button",
-                "aria-pressed": String(c.status === k),
-                onclick: () => c.status !== k && mudarStatus(c, k, pintar),
-              },
-              ESTADOS[k],
+        c.sprint &&
+          h(
+            "div.abas",
+            { role: "group", "aria-label": "Status" },
+            (Object.keys(ESTADOS) as Status[]).map((k) =>
+              h(
+                "button",
+                {
+                  type: "button",
+                  "aria-pressed": String(c.status === k),
+                  onclick: () => c.status !== k && mudarStatus(c, k, pintar),
+                },
+                ESTADOS[k],
+              ),
             ),
           ),
-        ),
         h(
           "div.acoes",
           tr
@@ -280,29 +291,31 @@ export function abrirCard(id: string) {
                 () => salvar({ bloqueios: c.bloqueios.map((b) => (b.f ? b : { ...b, f: Date.now() })) }),
                 "azul",
               )
-            : c.status !== "DONE" && bt("Bloquear", () => bloquear(c, pintar), "alerta"),
+            : c.sprint && c.status !== "DONE" && bt("Bloquear", () => bloquear(c, pintar), "alerta"),
           (c.status === "REVIEW" || c.status === "DONE") &&
             bt("Registrar bug", () => registrarBug(c, pintar), "alerta"),
         ),
-        h(
-          "div.numeros",
-          [
-            ["Conta na nota", hs(t.conta), nota == null ? "meta de " + hs(meta) : "nota " + nota],
-            ["QA", hs(t.qa), "em teste"],
-            ["Bloqueio", hs(t.bloqueio), "fora da nota"],
-            ["PR ou deploy", hs(t.pr), "fora da nota"],
-            ["Início ao fim", hs(t.lead), "tempo total"],
-          ].map(([a, b, x]) => h("div.numero", h("span", a), h("b", b), h("small", x))),
-        ),
+        c.sprint &&
+          h(
+            "div.numeros",
+            [
+              ["Conta na nota", hs(t.conta), nota == null ? "meta de " + hs(meta) : "nota " + nota],
+              ["QA", hs(t.qa), "em teste"],
+              ["Bloqueio", hs(t.bloqueio), "fora da nota"],
+              ["PR ou deploy", hs(t.pr), "fora da nota"],
+              ["Início ao fim", hs(t.lead), "tempo total"],
+            ].map(([a, b, x]) => h("div.numero", h("span", a), h("b", b), h("small", x))),
+          ),
         h(
           "div.dupla",
-          gente("Dev", "dev", ms, "Sem dev"),
-          gente(
-            "QA",
-            "qa",
-            ms.filter((m) => m.papel === "QA"),
-            "Sem QA",
-          ),
+          c.sprint && gente("Dev", "dev", ms, "Sem dev"),
+          c.sprint &&
+            gente(
+              "QA",
+              "qa",
+              ms.filter((m) => m.papel === "QA"),
+              "Sem QA",
+            ),
           h(
             "label",
             "Projeto",
@@ -368,6 +381,7 @@ export function abrirCard(id: string) {
           ),
         ),
         r && h("p.suave", "Criado em " + r.titulo + ", " + nomeDia(r.inicio)),
+        !c.sprint && h("p.suave", "No backlog. Dev e QA se escolhem quando ele entrar numa sprint."),
         h(
           "details",
           { open: aberto.datas, ontoggle: (e) => (aberto.datas = e.target.open) },
@@ -421,6 +435,26 @@ export function abrirCard(id: string) {
         ),
         h(
           "div.acoes",
+          c.sprint &&
+            c.status !== "DONE" &&
+            bt("Voltar para o backlog", () => {
+              const antes = {
+                id,
+                sprint: c.sprint,
+                equipe: c.equipe,
+                status: c.status,
+                inicio: c.inicio,
+                dev: c.dev,
+                qa: c.qa,
+              };
+              if (c.inicio) return avisar("Este card já começou. Volte para A fazer antes de tirar da sprint");
+              banco.gravar("card", { id, sprint: "", equipe: "", dev: "", qa: "" });
+              d.close();
+              avisar("Card no backlog", "Desfazer", () => {
+                banco.gravar("card", antes);
+                desenhar();
+              });
+            }),
           bt("Apagar card", () =>
             confirmar("Apagar este card?", "Ele some do board, da linha do tempo e das métricas.", "Apagar", () => {
               banco.apagar("card", id);

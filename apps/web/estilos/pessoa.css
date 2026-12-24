@@ -1,0 +1,128 @@
+/* Linha do tempo da pessoa e combinados */
+.fatos {
+  max-width: 820px;
+}
+h3.mes {
+  margin: 24px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--suave);
+}
+h3.mes:first-child {
+  margin-top: 0;
+}
+.fato {
+  --tipoc: #5a6678;
+  --tipof: var(--cartao);
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--tipof);
+  text-align: left;
+}
+.fato:disabled {
+  cursor: default;
+}
+.fato.f-card {
+  --tipoc: #1f5fbf;
+  --tipof: var(--cardf);
+}
+.fato.f-tarefa {
+  --tipoc: #0b7566;
+  --tipof: var(--tarf);
+}
+.fato.f-bug {
+  --tipoc: #b52f30;
+}
+.fato.f-teste {
+  --tipoc: #a8470c;
+}
+.fato.f-feedback,
+.fato.f-conversa,
+.fato.f-combinado {
+  --tipoc: #6446dc;
+}
+.fato .etiqueta.tipo {
+  background: var(--tipoc);
+}
+.etiqueta.neutra {
+  background: var(--neutro);
+  color: var(--texto);
+}
+.dia-f {
+  flex: none;
+  width: 40px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--suave);
+}
+.dia-f b {
+  display: block;
+  font-size: 20px;
+  line-height: 1.2;
+  color: var(--texto);
+}
+.fato .corpo {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fato .corpo > b {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+}
+.fato small {
+  display: block;
+  font-size: 14px;
+  color: var(--texto);
+  opacity: 0.82;
+}
+.fato .selos {
+  margin: 0;
+}
+.combinado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--neutro);
+}
+.combinado > div:first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.combinado b {
+  display: block;
+  font-weight: 600;
+}
+.combinado small {
+  font-size: 14px;
+  color: var(--suave);
+}
+.combinado.atraso {
+  background: var(--alerta);
+}
+.combinado.atraso small {
+  color: var(--alertatexto);
+}
+.combinado .bt {
+  background: var(--cartao);
+}
+.combinado .x {
+  width: 44px;
+  min-height: 44px;
+  font-size: 20px;
+  color: var(--suave);
+}
+.junto > input[type="date"] {
+  flex: 0 1 160px;
+}

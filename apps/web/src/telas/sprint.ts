@@ -1,5 +1,8 @@
 import * as Regras from "@sprintos/regras";
 import { dicaCompromisso } from "../componentes/previsao.ts";
+import { camposTime, firmarTime } from "../componentes/time-da-sprint.ts";
+import { semFeedback } from "../consultas/evolucao.ts";
+import { cabem } from "../consultas/previsao.ts";
 import { cardsDe, ehSafe, equipes, irSprint, mediaSprint, membros, metaDe, sprintsDe } from "../consultas/sprints.ts";
 import { banco } from "../dados.ts";
 import { avisar, confirmar, dialogo } from "../nucleo/avisos.ts";
@@ -7,8 +10,7 @@ import { bt, h } from "../nucleo/dom.ts";
 import { desenhar, ir } from "../nucleo/navegacao.ts";
 import { conta, hs, junta } from "../nucleo/texto.ts";
 import { editarEquipe } from "./equipe.ts";
-import { feedbackDe } from "./feedback.ts";
-import type { Equipe, Projeto, Reuniao, Sprint } from "@sprintos/regras";
+import type { Equipe, Projeto, Referencia, Reuniao, Sprint } from "@sprintos/regras";
 import type { Formulario } from "../nucleo/avisos.ts";
 
 /** Reunião dentro da sprint: de qual equipe, com quem foi o 1:1 e quanto ela tira da capacidade. */
@@ -84,6 +86,12 @@ export function ligacaoSprint(r: Reuniao) {
 export type RascunhoSprint = Pick<Sprint, "nome" | "inicio" | "fim" | "meta" | "ip"> & {
   projeto?: string | null;
 };
+
+/** Os números com que a sprint começa. Ficam guardados para comparar no fim. */
+function referencia(y: Pick<Sprint, "inicio" | "fim" | "meta" | "time">, eq: Equipe): Referencia | undefined {
+  const c = cabem(eq, y.inicio, y.fim, y.meta, y.time);
+  return c ? { livre: c.livre, seguro: c.seguro, limite: c.limite, meta: y.meta } : undefined;
+}
 
 export const camposSprint = (x: RascunhoSprint) => [
   h(
@@ -162,7 +170,7 @@ export function editarSprint(s: Sprint | null, eq: Equipe, projeto?: string | nu
       : { nome: ehSafe(projeto) ? "Iteração 1" : "Sprint 1", inicio: h0, fim: Regras.mais(h0, 13), meta: 8, projeto });
   dialogo(
     s ? "Editar sprint" : equipes().length > 1 ? "Nova sprint de " + eq.nome : "Nova sprint",
-    [...camposSprint(x), dicaCompromisso(eq, x.meta)],
+    [...camposSprint(x), camposTime(eq, s), dicaCompromisso(eq, x.meta)],
     s ? "Salvar" : "Criar sprint",
     (d) => {
       const y = lerSprint(d);
@@ -171,7 +179,11 @@ export function editarSprint(s: Sprint | null, eq: Equipe, projeto?: string | nu
       if (s)
         for (const c of cardsDe(s.id))
           if ((c.projeto || null) === (s.projeto || null)) banco.gravar("card", { id: c.id, projeto: y.projeto });
-      const nova = banco.gravar("sprint", s ? { id: s.id, ...y } : { equipe: eq.id, encerrada: 0, ...y });
+      const time = firmarTime(d, eq);
+      const nova = banco.gravar(
+        "sprint",
+        s ? { id: s.id, ...y, time } : { equipe: eq.id, encerrada: 0, ...y, time, ref: referencia({ ...y, time }, eq) },
+      );
       if (s) desenhar();
       else irSprint(nova, "board");
     },
@@ -228,7 +240,7 @@ export function concluir(s: Sprint, eq: Equipe) {
   const cs = cardsDe(s.id),
     leva = cs.filter((c) => c.status !== "DONE"),
     real = mediaSprint(s, eq),
-    sem = membros(eq).filter((m) => m.status === "ATIVO" && !feedbackDe(m.id, s.id)?.texto);
+    sem = semFeedback(s, eq);
   const x: RascunhoSprint = {
     ...Regras.proxima(s, eq),
     projeto: s.projeto,
@@ -239,11 +251,23 @@ export function concluir(s: Sprint, eq: Equipe) {
     [
       h(
         "p",
-        `${conta(cs.length - leva.length, "card pronto fica", "cards prontos ficam")} no histórico. ${leva.length ? conta(leva.length, "card vai", "cards vão") + " para a próxima sprint, com todo o registro." : ""}`,
+        `${conta(cs.length - leva.length, "card pronto fica", "cards prontos ficam")} no histórico. ${leva.length ? conta(leva.length, "não ficou pronto", "não ficaram prontos") + "." : ""}`,
       ),
+      leva.length > 0 &&
+        h(
+          "label",
+          "O que não ficou pronto",
+          h(
+            "select",
+            { name: "leva" },
+            h("option", { value: "" }, "Vai para a próxima sprint, com todo o registro"),
+            h("option", { value: "backlog" }, "Volta para o backlog do projeto"),
+          ),
+        ),
       sem.length > 0 && h("div.faixa", "Ainda sem feedback: " + sem.map((m) => m.nome).join(", ")),
       h("h3", "Próxima sprint"),
       camposSprint(x),
+      camposTime(eq, null, s),
       dicaCompromisso(eq, x.meta, leva.length),
       real && h("p.suave", "A meta sugerida é a média desta sprint."),
     ],
@@ -251,16 +275,25 @@ export function concluir(s: Sprint, eq: Equipe) {
     (d) => {
       const y = lerSprint(d);
       if (!y) return false;
-      const n = banco.gravar("sprint", { equipe: eq.id, encerrada: 0, ...y });
+      const time = firmarTime(d, eq),
+        volta = d.get("leva") === "backlog",
+        n = banco.gravar("sprint", {
+          equipe: eq.id,
+          encerrada: 0,
+          ...y,
+          time,
+          ref: referencia({ ...y, time }, eq),
+        });
       for (const c of leva)
         banco.gravar("card", {
           id: c.id,
-          sprint: n.id,
+          sprint: volta ? "" : n.id,
           projeto: (c.projeto || null) === (s.projeto || null) ? n.projeto : c.projeto,
           transbordos: (c.transbordos || 0) + 1,
         });
       for (const m of membros(eq))
-        if (m.status === "ATIVO") banco.gravar("membro", { id: m.id, sprints: (m.sprints || 0) + 1 });
+        if (m.status === "ATIVO" && (!s.time?.length || s.time.some((x) => x.m === m.id)))
+          banco.gravar("membro", { id: m.id, sprints: (m.sprints || 0) + 1 });
       banco.gravar("sprint", { id: s.id, encerrada: Date.now(), levou: leva.length });
       irSprint(n);
     },

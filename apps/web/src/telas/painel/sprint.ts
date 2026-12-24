@@ -1,30 +1,33 @@
-import { grafico, selo, topo } from "../componentes/basicos.ts";
-import { linhaTarefa } from "../componentes/linhas.ts";
-import { blocoPrevisao, telaGargalos } from "../componentes/previsao.ts";
-import { quem } from "../consultas/agenda.ts";
-import { prever } from "../consultas/previsao.ts";
+import { grafico, selo, topo } from "../../componentes/basicos.ts";
+import { numero, tendencia } from "../../componentes/graficos.ts";
+import { linhaTarefa } from "../../componentes/linhas.ts";
+import { blocoPrevisao, telaGargalos } from "../../componentes/previsao.ts";
+import { quem } from "../../consultas/agenda.ts";
+import { evolucaoEquipe, textoOrigens } from "../../consultas/evolucao.ts";
+import { horasNa } from "../../consultas/pessoas.ts";
+import { prever } from "../../consultas/previsao.ts";
 import {
   SITUACOES,
   equipe,
   irSprint,
-  mediaSprint,
   notaMembro,
   novato,
   numeros,
   projetoDa,
   sprintAtual,
   sprintsDe,
-} from "../consultas/sprints.ts";
-import { primeirosPassos } from "../componentes/primeiros-passos.ts";
-import { banco } from "../dados.ts";
-import { bt, h } from "../nucleo/dom.ts";
-import { ui } from "../nucleo/estado.ts";
-import { ir } from "../nucleo/navegacao.ts";
-import { conta, dataCurta, diaHora, hs, junta, nt } from "../nucleo/texto.ts";
-import { editarEquipe } from "./equipe.ts";
-import { concluir, editarSprint } from "./sprint.ts";
+} from "../../consultas/sprints.ts";
+import { primeirosPassos } from "../../componentes/primeiros-passos.ts";
+import { banco } from "../../dados.ts";
+import { bt, h } from "../../nucleo/dom.ts";
+import { ui } from "../../nucleo/estado.ts";
+import { ir } from "../../nucleo/navegacao.ts";
+import { conta, dataCurta, diaHora, hs, junta, nt } from "../../nucleo/texto.ts";
+import { editarEquipe, verPessoa } from "../equipe.ts";
+import { concluir, editarSprint } from "../sprint.ts";
+import { novaTarefa } from "../tarefas.ts";
 import type { Card, Equipe, Membro, Reuniao, Sprint, Tarefa } from "@sprintos/regras";
-import type { Numeros } from "../consultas/sprints.ts";
+import type { Numeros } from "../../consultas/sprints.ts";
 
 export const semEquipe = () => [
   topo(
@@ -76,7 +79,11 @@ export function dentroDaSprint(s: Sprint, n: Numeros) {
     ),
     h(
       "section",
-      h("h2.sec", junta("Tarefas", ts.length > 0 && ok.length + " de " + ts.length)),
+      h(
+        "div.sec-acao",
+        h("h2.sec", junta("Tarefas fora do plano", ts.length > 0 && ok.length + " de " + ts.length)),
+        !s.encerrada && bt("Nova tarefa", () => novaTarefa({ projeto: s.projeto, sprint: s.id }), "suave"),
+      ),
       ts
         .filter((t) => t.estado === 0)
         .map((t) => linhaTarefa(t, junta(quem(t), t.prazo ? diaHora(t.prazo) : "Sem prazo"), () => abreT(t))),
@@ -85,24 +92,34 @@ export function dentroDaSprint(s: Sprint, n: Numeros) {
         h(
           "p.suave",
           s.projeto
-            ? "Entram aqui as tarefas do projeto com prazo nesta sprint e as criadas nas reuniões dela."
+            ? "Sustentação, ações pontuais e o que sai das reuniões aparecem aqui, separados dos cards planejados."
             : "Ligue a sprint a um projeto para ver as tarefas dele aqui.",
         ),
     ),
   );
 }
 
-export function telaPainel() {
+export function painelSprint() {
   const eq = equipe();
   if (!eq) return semEquipe();
   const s = banco.um("sprint", ui.tela.id) || sprintAtual(eq);
-  if (!s) return semSprint("Painel", eq);
+  if (!s)
+    return [
+      h(
+        "div.nivel-topo",
+        h("h2", eq.nome),
+        h(
+          "div.acoes",
+          bt("Criar sprint", () => editarSprint(null, eq)),
+        ),
+      ),
+      primeirosPassos(true) || h("p.suave", "Nenhuma sprint aberta nesta equipe."),
+    ];
   const n = numeros(s, eq),
     hist = sprintsDe(eq)
       .filter((x) => x.encerrada && x.id !== s.id && x.inicio <= s.inicio)
       .slice(-5);
-  const tile = (nome: string, valor: string, info: string, cor = "") =>
-    h("div.numero" + (cor ? "." + cor : ""), h("span", nome), h("b", valor), h("small", info));
+  const tile = (nome: string, valor: string, info: string, cor = "") => numero(nome, valor, info, cor === "ruim");
   const pv = !s.encerrada && prever(s, eq, n);
   const por = (m: Membro) => n.cs.filter((c) => c.dev === m.id),
     feitos = (m: Membro) => por(m).filter((c) => c.status === "DONE" && n.t(c).conta > 0),
@@ -116,38 +133,50 @@ export function telaPainel() {
       ? []
       : cs.filter((x) => !x.encerrada && x.id !== s.id && x.inicio <= s.fim && x.fim >= s.inicio);
   return [
-    topo(
-      junta(projeto?.nome, s.nome),
-      junta(
-        eq.nome,
-        dataCurta(s.inicio) + " a " + dataCurta(s.fim),
-        s.encerrada ? "encerrada" : conta(n.faltam, "dia útil restante", "dias úteis restantes"),
-      ),
-      cs.length > 1 &&
+    h(
+      "div.nivel-topo",
+      h(
+        "div",
+        h("h2", junta(projeto?.nome, s.nome)),
         h(
-          "select.curto",
-          { "aria-label": "Sprint", onchange: (e) => irSprint(cs.find((x) => x.id === e.target.value) ?? s) },
-          [...cs]
-            .reverse()
-            .map((x) =>
-              h(
-                "option",
-                { value: x.id, selected: x.id === s.id },
-                junta(x.nome, x.projeto !== s.projeto && (projetoDa(x)?.nome || "sem projeto")),
-              ),
-            ),
+          "p.suave",
+          junta(
+            eq.nome,
+            dataCurta(s.inicio) + " a " + dataCurta(s.fim),
+            s.encerrada ? "encerrada" : conta(n.faltam, "dia útil restante", "dias úteis restantes"),
+          ),
         ),
-      projeto && bt("Projeto", () => ir({ v: "projeto", id: projeto.id })),
-      bt("Linha do tempo", () => ir({ v: "linha", tipo: "sprint", id: s.id }), "suave"),
-      bt("Editar", () => editarSprint(s, eq)),
-      s.encerrada ? null : bt("Concluir sprint", () => concluir(s, eq), "escuro"),
+      ),
+      h(
+        "div.acoes",
+        cs.length > 1 &&
+          h(
+            "select.curto",
+            { "aria-label": "Sprint", onchange: (e) => irSprint(cs.find((x) => x.id === e.target.value) ?? s) },
+            [...cs]
+              .reverse()
+              .map((x) =>
+                h(
+                  "option",
+                  { value: x.id, selected: x.id === s.id },
+                  junta(x.nome, x.projeto !== s.projeto && (projetoDa(x)?.nome || "sem projeto")),
+                ),
+              ),
+          ),
+        projeto && bt("Projeto", () => ir({ v: "projeto", id: projeto.id })),
+        bt("Linha do tempo", () => ir({ v: "linha", tipo: "sprint", id: s.id }), "suave"),
+        bt("Editar", () => editarSprint(s, eq)),
+        s.encerrada ? null : bt("Concluir sprint", () => concluir(s, eq), "escuro"),
+      ),
     ),
     juntas.length > 0 &&
       h(
         "div.faixa",
         "Esta equipe também está em " +
           juntas.map((x) => junta(projetoDa(x)?.nome, x.nome)).join(", ") +
-          ". A capacidade abaixo considera a equipe inteira nesta sprint.",
+          (s.time?.length
+            ? ". A capacidade abaixo usa só as horas alocadas nesta sprint."
+            : ". Aloque o time em Editar para dividir as horas entre elas."),
       ),
     n.travados.length > 0 &&
       h(
@@ -164,9 +193,11 @@ export function telaPainel() {
         s.ip
           ? "Iteração de IP: sem novos compromissos"
           : `${conta(n.cs.length, "card", "cards")} na sprint. Seguro até ${pv.seguro}, limite ${pv.limite}`,
-        pv.hist.n
-          ? "Pela média de " + conta(pv.hist.n, "sprint encerrada", "sprints encerradas")
-          : "Ainda sem sprint encerrada: usa a meta de horas",
+        s.ref
+          ? `No início: ${hs(s.ref.livre)} livres, seguro até ${s.ref.seguro}`
+          : pv.hist.n
+            ? "Pela média de " + conta(pv.hist.n, "sprint encerrada", "sprints encerradas")
+            : "Ainda sem sprint encerrada: usa a meta de horas",
       ),
     h(
       "div.numeros",
@@ -196,7 +227,11 @@ export function telaPainel() {
         n.cs.length && n.filaQa.length / n.cs.length > 0.3 ? "ruim" : "",
       ),
       tile("Espera de PR ou deploy", n.pr == null ? "Sem dados" : hs(n.pr), "média depois do QA"),
-      tile("Início ao fim", n.lead == null ? "Sem dados" : hs(n.lead), "tempo total médio por card"),
+      tile(
+        "Fora do plano",
+        conta(n.tarefas.length, "tarefa", "tarefas"),
+        textoOrigens(n.tarefas) || "nada apareceu no caminho",
+      ),
     ),
     telaGargalos(n, eq, hist[hist.length - 1]),
     dentroDaSprint(s, n),
@@ -213,10 +248,7 @@ export function telaPainel() {
                 "button.cartao",
                 {
                   type: "button",
-                  onclick: () => {
-                    ui.membroId = m.id;
-                    ir({ v: "feedback" });
-                  },
+                  onclick: () => verPessoa(m.id),
                 },
                 h(
                   "b",
@@ -228,11 +260,11 @@ export function telaPainel() {
                 ),
                 h(
                   "small",
-                  m.status !== "ATIVO"
+                  !horasNa(s, m, eq)
                     ? "Fora da capacidade"
                     : ativo
                       ? junta(ativo.nome, hs(n.t(ativo).conta) + " até agora")
-                      : "Sem card em andamento",
+                      : `Sem card em andamento, ${hs(horasNa(s, m, eq))} por dia`,
                 ),
                 h(
                   "div.trio",
@@ -259,10 +291,7 @@ export function telaPainel() {
               "button.cartao",
               {
                 type: "button",
-                onclick: () => {
-                  ui.membroId = m.id;
-                  ir({ v: "feedback" });
-                },
+                onclick: () => verPessoa(m.id),
               },
               h("b", m.nome, " ", novato(m) && selo("Novato"), " ", m.status !== "ATIVO" && selo(SITUACOES[m.status])),
               h("small", at[0] ? junta(at[0].nome, hs(n.t(at[0]).qa) + " em teste") : "Fila limpa"),
@@ -278,12 +307,12 @@ export function telaPainel() {
       ),
     h(
       "div.graficos",
-      grafico(
-        "Horas por card, por sprint",
-        "Desenvolvimento e retrabalho. A linha marca a meta atual.",
-        [...hist, s].map((x) => [x.nome, mediaSprint(x, eq)]),
+      tendencia(
+        "Horas por card",
+        "Desenvolvimento e retrabalho, nas últimas sprints da equipe",
+        evolucaoEquipe(eq, 6).map((x) => ({ nome: x.s.nome, valor: x.tempo })),
         hs,
-        n.meta,
+        { valor: n.meta, nome: "Meta de " + hs(n.meta) },
       ),
       grafico(
         "Horas produzidas por dev",

@@ -1,5 +1,6 @@
 import * as Regras from "@sprintos/regras";
 import { porData, tarefas } from "./agenda.ts";
+import { ausenciasDe, timeDe } from "./pessoas.ts";
 import { banco } from "../dados.ts";
 import { ui } from "../nucleo/estado.ts";
 import { ir } from "../nucleo/navegacao.ts";
@@ -97,7 +98,7 @@ export function reunioesDaSprint(s: Sprint, eq: Equipe) {
     .sort(porData("inicio"));
 }
 
-/** Tarefas da sprint: as do projeto com prazo dentro das datas e as que nasceram nas reuniões dela. */
+/** Tarefas da sprint: as postas nela, as do projeto com prazo dentro das datas e as que nasceram nas reuniões dela. */
 export function tarefasDaSprint(s: Sprint, rs: Reuniao[]) {
   const a = Regras.deChave(s.inicio),
     b = Regras.deChave(Regras.mais(s.fim, 1)),
@@ -105,10 +106,25 @@ export function tarefasDaSprint(s: Sprint, rs: Reuniao[]) {
   return tarefas(
     (t) =>
       t.estado !== 2 &&
-      ((s.projeto && t.projeto === s.projeto && t.prazo >= a && t.prazo < b) ||
-        (t.reuniao !== null && ids.has(t.reuniao))),
+      (t.sprint === s.id ||
+        (!t.sprint && s.projeto && t.projeto === s.projeto && t.prazo >= a && t.prazo < b) ||
+        (!t.sprint && t.reuniao !== null && ids.has(t.reuniao))),
   );
 }
+
+/** Quem está na sprint: os alocados e quem tem card nela. Sem alocação, a equipe inteira. */
+export function timeDa(s: Sprint, eq: Equipe) {
+  const ms = membros(eq);
+  if (!s.time?.length) return ms;
+  const ids = new Set([...s.time.map((x) => x.m), ...cardsDe(s.id).flatMap((c) => [c.dev, c.qa])]);
+  return ms.filter((m) => ids.has(m.id));
+}
+
+export const backlogDe = (projeto: string | null) =>
+  banco
+    .todos("card")
+    .filter((c) => !c.sprint && (c.projeto || null) === projeto && c.status !== "DONE")
+    .sort((a, b) => (a.ordem ?? a.criado) - (b.ordem ?? b.criado));
 
 export const novato = (m: Membro) => (m.sprints || 0) < 2;
 
@@ -120,9 +136,8 @@ export function numeros(s: Sprint, eq: Equipe) {
     cs = cardsDe(s.id),
     prontos = cs.filter((c) => c.status === "DONE"),
     meta = metaDe(s),
-    ms = membros(eq);
-  const au = banco.todos("ausencia"),
-    todas = reunioesDaSprint(s, eq),
+    ms = timeDa(s, eq);
+  const todas = reunioesDaSprint(s, eq),
     daEquipe = new Set(reunioesDa(eq, s.inicio, s.fim).map((r) => r.id));
   // Na capacidade só pesam as que alguém da equipe participa.
   const rs = todas.filter((r) => daEquipe.has(r.id) || (r.equipe !== "-" && Regras.presentes(r, ms).length));
@@ -131,7 +146,7 @@ export function numeros(s: Sprint, eq: Equipe) {
     t = (c: Card) => porCard.get(c.id) ?? Regras.tempos(c, eq, agora);
   const real = Regras.media(prontos.map((c) => t(c).conta).filter((x) => x > 0)),
     de = hoje > s.inicio ? hoje : s.inicio;
-  const cap = Regras.capacidade(s.inicio, s.fim, eq, ms, au, rs);
+  const cap = Regras.capacidade(s.inicio, s.fim, eq, ms, ausenciasDe(ms), rs, timeDe(s));
   const total = Regras.diasUteis(s.inicio, s.fim, eq),
     faltam = hoje > s.fim ? 0 : Regras.diasUteis(de, s.fim, eq);
   return {

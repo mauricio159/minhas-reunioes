@@ -97,6 +97,7 @@
   color: var(--suave);
 }
 .trio b {
+  display: block;
   color: var(--texto);
   font-size: 16px;
   white-space: nowrap;

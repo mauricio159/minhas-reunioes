@@ -13,14 +13,14 @@ import type { Card, Reuniao, Tarefa } from "@sprintos/regras";
 export function linhaCard(c: Card) {
   const tr = Regras.bloqueado(c);
   return h(
-    "button.cartao" + (tr ? ".travado" : ""),
+    "button.cartao.eh-card" + (tr ? ".travado" : ""),
     { type: "button", onclick: () => abrirCard(c.id) },
+    h("div.selos", h("span.etiqueta.tipo", "Card"), tr && h("span.etiqueta.ruim", "Bloqueado")),
     h("b", c.nome),
     h(
       "small",
       junta(
-        "Card",
-        tr ? "Bloqueado: " + c.bloqueios.find((b) => !b.f)?.m : ESTADOS[c.status],
+        tr ? c.bloqueios.find((b) => !b.f)?.m : ESTADOS[c.status],
         nomeMembro(c.dev),
         c.prazo > 0 && "prazo " + curto(c.prazo),
       ),
@@ -31,7 +31,7 @@ export function linhaCard(c: Card) {
 export function linhaTarefa(t: Tarefa, info: string, abrir?: () => void) {
   const c = t.estado === 1 ? "feita" : atrasada(t) ? "atraso" : "";
   return h(
-    "div.tarefa" + (c && "." + c),
+    "div.tarefa.eh-tarefa" + (c && "." + c),
     h(
       "button.marca-ok",
       {
@@ -44,6 +44,11 @@ export function linhaTarefa(t: Tarefa, info: string, abrir?: () => void) {
     h(
       "button.abre",
       { type: "button", onclick: () => (abrir ? abrir() : escolher("tarefa", t.id)) },
+      h(
+        "div.selos",
+        h("span.etiqueta.tipo", junta("Tarefa", Regras.ORIGENS[Regras.origem(t)].toLowerCase())),
+        atrasada(t) && h("span.etiqueta.ruim", "Atrasada"),
+      ),
       h("b", t.titulo),
       h("small", info),
     ),

@@ -1,7 +1,10 @@
-import { topo } from "../componentes/basicos.ts";
+import * as Regras from "@sprintos/regras";
+import { abas, topo } from "../componentes/basicos.ts";
 import { painel } from "../componentes/detalhe.ts";
 import { infoTarefa, linhaTarefa } from "../componentes/linhas.ts";
 import { tarefas } from "../consultas/agenda.ts";
+import { abertas, nomeSprint } from "../consultas/sprints.ts";
+import { pessoas } from "../consultas/pessoas.ts";
 import { banco } from "../dados.ts";
 import { avisar, dialogo } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
@@ -84,15 +87,43 @@ export function camposTarefa(t: Mudanca<"tarefa">) {
   const gente = new Set(
     [
       ...(banco.um("reuniao", t.reuniao)?.pessoas || []).map((p) => p.n),
+      ...pessoas().map((p) => p.nome),
       ...banco.todos("tarefa").map((x) => x.responsavel),
     ].filter(Boolean),
   );
-  const projetos = banco.todos("projeto").filter((p) => !p.fim || p.id === t.projeto);
+  const projetos = banco.todos("projeto").filter((p) => !p.fim || p.id === t.projeto),
+    ss = abertas(),
+    daSprint = banco.um("sprint", t.sprint);
+  if (daSprint && !ss.includes(daSprint)) ss.push(daSprint);
   return [
     h(
       "label",
       "O que precisa ser feito?",
       h("input", { name: "titulo", required: true, maxlength: 300, value: t.titulo }),
+    ),
+    h(
+      "div.dupla",
+      h(
+        "label",
+        "Tipo",
+        h(
+          "select",
+          { name: "tipo" },
+          h("option", { value: "" }, t.reuniao ? "Veio de uma reunião" : "Ação pontual"),
+          h("option", { value: "sustentacao", selected: t.tipo === "sustentacao" }, "Sustentação"),
+        ),
+      ),
+      ss.length > 0 &&
+        h(
+          "label",
+          "Conta na sprint",
+          h(
+            "select",
+            { name: "sprint" },
+            h("option", { value: "" }, "Pelo projeto e pelo prazo"),
+            ss.map((s) => h("option", { value: s.id, selected: s.id === t.sprint }, nomeSprint(s))),
+          ),
+        ),
     ),
     h(
       "div.dupla",
@@ -158,11 +189,14 @@ export const lerTarefa = (d: Formulario) => ({
   aviso: Number(d.get("aviso")),
   responsavel: d.get("responsavel").trim(),
   projeto: d.get("projeto") || null,
+  tipo: d.get("tipo") as Tarefa["tipo"],
+  sprint: d.get("sprint") || null,
   minutos: Math.max(0, Math.round(Number(d.get("horas")) * 60) || 0),
 });
 
 export function telaAvulsas() {
-  const l = tarefas((t) => !t.projeto),
+  const o = ui.origem,
+    l = tarefas((t) => (o === "avulsas" ? !t.projeto : !o || Regras.origem(t) === o)),
     ab = l.filter((t) => t.estado === 0),
     ou = l
       .filter((t) => t.estado)
@@ -170,9 +204,25 @@ export function telaAvulsas() {
       .slice(0, 30);
   return [
     topo(
-      "Tarefas avulsas",
-      "Sem projeto",
+      "Tarefas",
+      "O que apareceu fora do backlog: ações pontuais, sustentação e o que saiu das reuniões",
       bt("Nova tarefa", () => novaTarefa(), "azul"),
+    ),
+    abas(
+      [
+        ["", "Todas"],
+        ["reuniao", "De reunião"],
+        ["sustentacao", "Sustentação"],
+        ["pontual", "Pontuais"],
+        ["avulsas", "Sem projeto"],
+      ],
+      o,
+      (v) => {
+        ui.origem = v;
+        ui.sel = null;
+        desenhar();
+      },
+      "De onde vieram",
     ),
     h(
       "div.colunas",

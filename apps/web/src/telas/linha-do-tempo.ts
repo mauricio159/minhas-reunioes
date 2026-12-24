@@ -188,7 +188,7 @@ export function montar(p: Projeto): ItemLinha[] {
       });
     }
   for (const c of banco.todos("card"))
-    if (projetoDoCard(c)?.id === p.id) {
+    if (projetoDoCard(c)?.id === p.id && (c.sprint || c.prazo)) {
       const ok = c.status === "DONE",
         tr = Regras.bloqueado(c);
       l.push({
@@ -254,6 +254,8 @@ export function item(i: ItemLinha) {
     h("span.no" + (i.no && "." + i.no), { "aria-hidden": "true" }),
     h(
       "span.t",
+      i.tipo === "card" && h("span.etiqueta.tipo.eh-card", "Card"),
+      i.tipo === "tarefa" && h("span.etiqueta.tipo.eh-tarefa", "Tarefa"),
       h("b", i.titulo),
       texto && h("small", texto),
       (i.tipo === "tarefa" || i.tipo === "card") && i.fim !== "A fazer" && h("small.fim", i.fim),

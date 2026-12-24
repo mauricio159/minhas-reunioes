@@ -84,8 +84,12 @@ export class Banco {
       for (const f of ["membro", "sprint"] as const) for (const y of ligados(f, "equipe")) this.apagar(f, y.id);
     if (t === "sprint")
       for (const f of ["card", "feedback"] as const) for (const y of ligados(f, "sprint")) this.apagar(f, y.id);
+    if (t === "sprint")
+      for (const f of ["tarefa", "combinado"] as const)
+        for (const y of ligados(f, "sprint")) this.gravar(f, { id: y.id, sprint: null });
     if (t === "membro")
-      for (const f of ["ausencia", "feedback"] as const) for (const y of ligados(f, "membro")) this.apagar(f, y.id);
+      for (const f of ["ausencia", "feedback", "combinado"] as const)
+        for (const y of ligados(f, "membro")) this.apagar(f, y.id);
     if (t === "feature") for (const y of ligados("card", "feature")) this.gravar("card", { id: y.id, feature: null });
     if (t === "sprint")
       for (const y of ligados("feature", "sprint")) this.gravar("feature", { id: y.id, sprint: null });

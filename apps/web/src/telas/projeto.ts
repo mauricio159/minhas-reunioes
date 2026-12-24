@@ -125,6 +125,7 @@ export function telaProjeto(p: Projeto) {
       ),
       bt("Editar", () => editarProjeto(p)),
       bt("Reunião", () => incluirReuniao(p)),
+      bt("Backlog", () => ir({ v: "backlog", id: p.id })),
       bt("Anotação", () => {
         const n = banco.gravar("nota", { projeto: p.id, reuniao: null, texto: "" });
         escolher("nota", n.id);

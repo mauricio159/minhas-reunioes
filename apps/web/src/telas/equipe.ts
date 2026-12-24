@@ -13,13 +13,14 @@ import {
   sprintAtual,
   sprintsDe,
 } from "../consultas/sprints.ts";
+import { compromissos, pessoaDo, pessoas } from "../consultas/pessoas.ts";
 import { banco } from "../dados.ts";
 import { avisar, confirmar, dialogo } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
 import { desenhar, ir } from "../nucleo/navegacao.ts";
-import { conta, dataCurta, junta } from "../nucleo/texto.ts";
-import { semEquipe } from "./painel.ts";
+import { conta, dataCurta, hs, junta } from "../nucleo/texto.ts";
+import { semEquipe } from "./painel/sprint.ts";
 import { editarSprint } from "./sprint.ts";
 import type { Dia, Equipe, Membro, Papel, Situacao } from "@sprintos/regras";
 
@@ -48,10 +49,18 @@ export function telaEquipe() {
         ms.length
           ? ms.map((m) =>
               h(
-                "button.cartao",
-                { type: "button", onclick: () => editarMembro(m, eq) },
-                h("b", m.nome, " ", novato(m) && selo("Novato")),
-                h("small", junta(m.papel === "QA" ? "QA" : "Dev", SITUACOES[m.status], m.email)),
+                "div.cartao.lugar",
+                h(
+                  "div",
+                  h("b", m.nome, " ", novato(m) && selo("Novato")),
+                  h("small", junta(m.papel === "QA" ? "QA" : "Dev", SITUACOES[m.status], m.email)),
+                  h("small", ondeEsta(m)),
+                ),
+                h(
+                  "div.acoes",
+                  bt("Ver evolução", () => verPessoa(m.id), "suave"),
+                  bt("Editar", () => editarMembro(m, eq)),
+                ),
               ),
             )
           : h("p.suave", "Ninguém ainda"),
@@ -107,6 +116,20 @@ export function telaEquipe() {
       ),
     ),
   ];
+}
+
+/** As sprints abertas em que a pessoa está, em qualquer equipe. */
+function ondeEsta(m: Membro) {
+  const p = pessoaDo(m.id),
+    l = p ? compromissos(p) : [];
+  return l.length
+    ? l.map((x) => `${hs(x.h)} por dia em ${junta(projetoDa(x.s)?.nome || x.eq.nome, x.s.nome)}`).join(", ")
+    : "Fora das sprints abertas";
+}
+
+export function verPessoa(membro: string, tipo?: string) {
+  ui.membroId = membro;
+  ir({ v: "feedback", tipo });
 }
 
 export function editarEquipe(eq: Equipe | null) {
@@ -197,9 +220,48 @@ export function editarEquipe(eq: Equipe | null) {
 }
 
 export function editarMembro(m: Membro | null, eq: Equipe) {
+  const eu = m && pessoaDo(m.id),
+    outras = pessoas().filter((p) => p.chave !== eu?.chave && !p.lugares.some((x) => x.equipe === eq.id));
   dialogo(
     m ? "Editar pessoa" : "Adicionar pessoa",
     [
+      eu && eu.lugares.length > 1
+        ? h(
+            "p.suave",
+            "Também está em " +
+              eu.lugares
+                .filter((x) => x.id !== m.id)
+                .map((x) => banco.um("equipe", x.equipe)?.nome)
+                .join(", ") +
+              ". Os números dela aparecem juntos.",
+          )
+        : outras.length > 0 &&
+          h(
+            "label",
+            "Já está em outra equipe?",
+            h(
+              "select",
+              {
+                name: "pessoa",
+                onchange: (e) => {
+                  const p = outras.find((x) => x.chave === e.target.value),
+                    f = e.target.closest("form");
+                  if (!p || !f) return;
+                  f.querySelector<HTMLInputElement>("[name=nome]")!.value = p.nome;
+                  f.querySelector<HTMLInputElement>("[name=email]")!.value ||= p.email;
+                  f.querySelector<HTMLSelectElement>("[name=papel]")!.value = p.lugares[0]!.papel;
+                },
+              },
+              h("option", { value: "" }, "Não, só nesta"),
+              outras.map((p) =>
+                h(
+                  "option",
+                  { value: p.chave },
+                  junta(p.nome, p.lugares.map((x) => banco.um("equipe", x.equipe)?.nome).join(", ")),
+                ),
+              ),
+            ),
+          ),
       h(
         "label",
         "Nome",
@@ -255,7 +317,12 @@ export function editarMembro(m: Membro | null, eq: Equipe) {
         avisar("Já existe alguém com esse nome na equipe");
         return false;
       }
-      banco.gravar("membro", { equipe: eq.id, ...(m && { id: m.id }), ...x });
+      const chave = d.get("pessoa");
+      banco.gravar("membro", { equipe: eq.id, ...(m && { id: m.id }), ...x, ...(chave && { pessoa: chave }) });
+      // Nome e e-mail são da pessoa: valem em todas as equipes dela.
+      for (const y of pessoaDo(m?.id)?.lugares || [])
+        if (y.id !== m?.id && (y.nome !== x.nome || y.email !== x.email))
+          banco.gravar("membro", { id: y.id, nome: x.nome, email: x.email });
       desenhar();
     },
     m &&
@@ -264,10 +331,14 @@ export function editarMembro(m: Membro | null, eq: Equipe) {
           "Apagar",
           () => {
             fechar();
-            if (banco.todos("card").some((c) => c.dev === m.id || c.qa === m.id))
+            const temHistorico =
+              banco.todos("card").some((c) => c.dev === m.id || c.qa === m.id) ||
+              banco.todos("feedback").some((f) => f.membro === m.id && f.texto) ||
+              banco.todos("combinado").some((c) => c.membro === m.id);
+            if (temHistorico)
               return confirmar(
                 "Tirar " + m.nome + " da equipe?",
-                "Esta pessoa tem cards no histórico. Ela fica como inativa, para os números das sprints passadas não mudarem.",
+                "Esta pessoa tem histórico na equipe. Ela fica como inativa, para os números e os combinados não se perderem.",
                 "Deixar inativa",
                 () => {
                   banco.gravar("membro", { id: m.id, status: "INATIVO" });
@@ -276,7 +347,7 @@ export function editarMembro(m: Membro | null, eq: Equipe) {
               );
             confirmar(
               "Apagar " + m.nome + "?",
-              "As ausências e os feedbacks dela também serão apagados.",
+              "As ausências dela nesta equipe também serão apagadas.",
               "Apagar",
               () => {
                 banco.apagar("membro", m.id);

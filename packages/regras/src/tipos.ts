@@ -66,7 +66,7 @@ export interface Anexo extends Registro {
   drive: string | null;
 }
 
-/** estado: 0 aberta, 1 feita, 2 cancelada. */
+/** Trabalho que aparece no caminho, fora do backlog. estado: 0 aberta, 1 feita, 2 cancelada. */
 export interface Tarefa extends Registro {
   projeto: string | null;
   reuniao: string | null;
@@ -79,6 +79,10 @@ export interface Tarefa extends Registro {
   adiamentos: number;
   fim: Instante;
   minutos?: number;
+  /** "sustentacao": manter no ar o que já existe. Vazio: ação pontual. A que nasce em reunião se sabe por `reuniao`. */
+  tipo?: "" | "sustentacao";
+  /** Sprint em que ela pesa; vazio = pelo projeto e pelo prazo. */
+  sprint?: string | null;
 }
 
 export interface Conta extends Registro {
@@ -104,8 +108,11 @@ export interface Equipe extends Registro, Jornada {
 export type Papel = "DEV" | "QA";
 export type Situacao = "ATIVO" | "FERIAS" | "INATIVO";
 
+/** O lugar de uma pessoa numa equipe. Quem está em várias equipes tem um para cada, com a mesma `pessoa`. */
 export interface Membro extends Registro {
   equipe: string;
+  /** O que liga os lugares da mesma pessoa; vazio = o próprio id. */
+  pessoa?: string;
   nome: string;
   email: string;
   papel: Papel;
@@ -118,6 +125,20 @@ export interface Ausencia extends Registro {
   de: Dia;
   ate: Dia;
   horas: number;
+}
+
+/** Quem entra na sprint e com quantas horas por dia. */
+export interface Alocacao {
+  m: string;
+  h: number;
+}
+
+/** Os números combinados quando a sprint começou; servem para comparar no fim. */
+export interface Referencia {
+  livre: number;
+  seguro: number;
+  limite: number;
+  meta: number;
 }
 
 export interface Sprint extends Registro {
@@ -134,6 +155,9 @@ export interface Sprint extends Registro {
   ip?: number;
   /** Quantos cards passaram para a sprint seguinte. */
   levou?: number;
+  /** Sem alocação, vale todo dev ativo da equipe, com a jornada dela. */
+  time?: Alocacao[];
+  ref?: Referencia;
 }
 
 /** Trecho com início, fim (0 = ainda aberto) e motivo. */
@@ -150,7 +174,9 @@ export interface Comentario {
 
 export type Status = "TODO" | "DOING" | "REVIEW" | "DONE";
 
+/** Trabalho planejado. */
 export interface Card extends Registro {
+  /** Vazio = no backlog do projeto. */
   sprint: string;
   equipe: string;
   projeto: string | null;
@@ -179,6 +205,16 @@ export interface Feedback extends Registro {
   membro: string;
   sprint: string;
   texto: string;
+}
+
+/** O que foi acordado com a pessoa. estado: 0 em aberto, 1 cumprido, 2 não cumprido. */
+export interface Combinado extends Registro {
+  membro: string;
+  sprint: string | null;
+  texto: string;
+  prazo: Instante;
+  estado: number;
+  fim: Instante;
 }
 
 /** SAFe: objetivo do PI, com o valor combinado e o entregue. */
@@ -244,6 +280,7 @@ export interface Registros {
   card: Card;
   ausencia: Ausencia;
   feedback: Feedback;
+  combinado: Combinado;
   objetivo: Objetivo;
   feature: Feature;
   dependencia: Dependencia;

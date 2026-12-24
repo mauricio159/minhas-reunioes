@@ -8,13 +8,14 @@ import { desenhar, ir } from "./nucleo/navegacao.ts";
 import { dias, hora, junta } from "./nucleo/texto.ts";
 import { renovar, sair } from "./sessao.ts";
 import { telaAgenda } from "./telas/agenda.ts";
+import { telaBacklog } from "./telas/backlog.ts";
 import { telaBoard } from "./telas/board.ts";
 import { telaContas } from "./telas/contas.ts";
 import { copia } from "./telas/copia.ts";
 import { telaEquipe } from "./telas/equipe.ts";
-import { telaFeedback } from "./telas/feedback.ts";
 import { telaLinha } from "./telas/linha-do-tempo.ts";
-import { telaPainel } from "./telas/painel.ts";
+import { telaPainel } from "./telas/painel/index.ts";
+import { telaPessoa } from "./telas/pessoa/index.ts";
 import { editarProjeto, telaProjeto } from "./telas/projeto.ts";
 import { telaReunioes } from "./telas/reunioes.ts";
 import { telaAvulsas } from "./telas/tarefas.ts";
@@ -37,8 +38,9 @@ const TELAS: Record<Exclude<NomeTela, "projeto">, () => Filho> = {
   contas: telaContas,
   painel: telaPainel,
   board: telaBoard,
+  backlog: telaBacklog,
   equipe: telaEquipe,
-  feedback: telaFeedback,
+  feedback: telaPessoa,
 };
 
 /** O menu e a tela aberta. Refaz tudo: simples, e rápido o bastante. */
@@ -76,7 +78,8 @@ export function pintarTela() {
         nav("Agenda", "agenda", ab.filter((t) => t.prazo && dias(Date.now(), t.prazo) <= 0).length),
         nav("Reuniões", "reunioes"),
         nav("Linha do tempo", "linha"),
-        nav("Tarefas avulsas", "avulsas", ab.filter((t) => !t.projeto).length),
+        nav("Tarefas", "avulsas", ab.length),
+        nav("Painel", "painel"),
         h("h2", "Sprint"),
         opcoes.length > 1 &&
           h(
@@ -88,16 +91,16 @@ export function pintarTela() {
                 ui.equipeId = x ? x.equipe : e.target.value;
                 ui.sprintId = x ? x.id : "";
                 ui.membroId = "";
-                if (["painel", "feedback"].includes(ui.tela.v)) ui.tela = { v: ui.tela.v };
+                if (["painel", "feedback"].includes(ui.tela.v)) ui.tela = { v: ui.tela.v, tipo: ui.tela.tipo };
                 desenhar();
               },
             },
             opcoes.map(([v, n]) => h("option", { value: v, selected: v === (s?.id || equipe()?.id) }, n)),
           ),
-        nav("Painel", "painel"),
+        nav("Backlog", "backlog", banco.todos("card").filter((c) => !c.sprint && c.status !== "DONE").length),
         nav("Board", "board", s ? cardsDe(s.id).filter((c) => c.status !== "DONE").length : 0),
         nav("Equipe", "equipe"),
-        nav("Feedback", "feedback"),
+        nav("Pessoas e feedback", "feedback"),
         h("h2", "Projetos"),
         ps.map((x) =>
           h(
