@@ -1,0 +1,19 @@
+/* Visão do dia */
+.tres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.dia-todo.com-painel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.com-painel .tres {
+  grid-template-columns: 1fr;
+}
+.situacoes {
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}

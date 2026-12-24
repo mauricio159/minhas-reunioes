@@ -1,0 +1,20 @@
+# A cada envio: confere os tipos, roda os testes e verifica se o site publicado é o deste código.
+name: conferir
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run tudo
+      - name: O site publicado está em dia?
+        run: git diff --exit-code -- publicado index.html privacidade.html icone.svg

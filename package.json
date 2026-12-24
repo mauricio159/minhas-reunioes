@@ -1,0 +1,26 @@
+{
+  "name": "sprintos",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "conferir": "tsc -p tsconfig.json",
+    "teste": "node --test \"packages/*/testes/*.test.ts\"",
+    "montar": "node apps/web/montar.mjs",
+    "olhar": "node apps/web/montar.mjs --olhar",
+    "formatar": "prettier --write apps packages",
+    "tudo": "npm run conferir && npm run teste && npm run montar"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,435 @@
+/* Peças usadas em várias telas */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bt {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 22px;
+  background: var(--neutro);
+  font-size: 15px;
+  font-weight: 600;
+}
+.bt:hover {
+  filter: brightness(0.96);
+}
+.bt.azul {
+  background: var(--azul);
+  color: var(--sobre);
+}
+.bt.suave {
+  background: var(--azulsuave);
+  color: var(--azultexto);
+}
+.bt.escuro {
+  background: var(--escuro);
+  color: var(--sobreescuro);
+}
+.bt.alerta {
+  background: var(--alerta);
+  color: var(--alertatexto);
+}
+.colunas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: flex-start;
+}
+.colunas > * {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.painel {
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--cartao);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 20px;
+}
+.painel h2 {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.painel h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.tarefa {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 16px;
+  background: var(--cartao);
+  margin-top: 8px;
+}
+.painel .tarefa,
+.painel .cartao {
+  background: var(--neutro);
+}
+.tarefa.atraso {
+  background: var(--alerta);
+}
+.tarefa .abre {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  padding: 6px 0;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+.tarefa .abre b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.tarefa.feita b {
+  text-decoration: line-through;
+  font-weight: 400;
+}
+.tarefa small {
+  font-size: 14px;
+  color: var(--suave);
+}
+.tarefa.atraso small {
+  color: var(--alertatexto);
+}
+.marca-ok {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.marca-ok i {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--borda);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.feita .marca-ok i {
+  background: var(--azul);
+  border-color: var(--azul);
+}
+.feita .marca-ok i::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border: solid #fff;
+  border-width: 0 0 2.5px 2.5px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+.cartao {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--cartao);
+  margin-top: 8px;
+}
+button.cartao:hover {
+  outline: 2px solid var(--trilho);
+}
+.cartao b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.cartao small {
+  font-size: 14px;
+  color: var(--suave);
+}
+.progresso {
+  display: flex;
+  gap: 4px;
+  max-width: 420px;
+}
+.progresso i {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--trilho);
+}
+.progresso i.s {
+  background: var(--azul);
+}
+.dupla {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.dupla > * {
+  flex: 1 1 170px;
+}
+.junto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-end;
+}
+.junto > input {
+  flex: 1 1 200px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+}
+.nota {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nota + .nota {
+  border-top: 1px solid var(--trilho);
+  padding-top: 18px;
+}
+.solta {
+  padding: 12px 14px;
+  border: 1.5px dashed var(--borda);
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--suave);
+}
+.solta.em {
+  background: var(--azulsuave);
+  color: var(--azultexto);
+}
+.anexos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+.anexo {
+  position: relative;
+  height: 96px;
+  border-radius: 14px;
+  background: var(--neutro);
+  overflow: hidden;
+}
+.anexo > button:first-child {
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.anexo b {
+  color: var(--azultexto);
+}
+.anexo span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.anexo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.anexo .x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--escuro);
+  color: var(--sobreescuro);
+  font-size: 18px;
+  line-height: 1;
+}
+.pessoas {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.pessoas li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+.pessoas span {
+  color: var(--suave);
+  font-size: 14px;
+}
+.faixa {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--azulsuave);
+  color: var(--azultexto);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+}
+select.curto {
+  width: auto;
+  margin: 0;
+  min-height: 44px;
+  border-radius: 22px;
+  font-size: 15px;
+  max-width: 220px;
+}
+.abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.abas button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--neutro);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--suave);
+}
+.abas button[aria-pressed="true"] {
+  background: var(--azul);
+  color: var(--sobre);
+}
+.cartao.travado,
+.card.travado {
+  background: var(--alerta);
+}
+.cartao.travado small,
+.card.travado small {
+  color: var(--alertatexto);
+}
+.cartao.sprint {
+  margin: 0;
+}
+input.titulo {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.chave {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  margin-top: 8px;
+  border-radius: 16px;
+  background: var(--cartao);
+  cursor: pointer;
+}
+.chave span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.chave b {
+  display: block;
+  font-weight: 600;
+}
+.chave small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--suave);
+}
+.chave input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 52px;
+  height: 30px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 15px;
+  background: var(--trilho);
+  border: 0;
+  cursor: pointer;
+}
+.chave input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+.chave input:checked {
+  background: var(--azul);
+}
+.chave input:checked::after {
+  left: 25px;
+}
+#papel {
+  display: none;
+}
+.previsto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.previsao {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px 28px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--cartao);
+}
+.previsao > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.previsao > div > span:not(.zona) {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--suave);
+}
+.previsao b {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.previsao .zona {
+  margin-bottom: 4px;
+}
+.previsao small {
+  font-size: 14px;
+  color: var(--suave);
+}
+.previsao ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 15px;
+}

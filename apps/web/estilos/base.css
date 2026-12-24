@@ -1,0 +1,169 @@
+/* Cores dos dois temas, tipografia e campos */
+:root {
+  --dev: #257de0;
+  --qa: #f47230;
+  --pr: #00b894;
+  --rw: #6a4ce2;
+  --bl: #dc3c3d;
+  --fundo: #f6f7f9;
+  --lado: #e9edf2;
+  --cartao: #ffffff;
+  --texto: #16202e;
+  --suave: #4d586a;
+  --azul: #1f5fbf;
+  --sobre: #ffffff;
+  --azulsuave: #e4edfb;
+  --azultexto: #174a96;
+  --alerta: #fcebdd;
+  --alertatexto: #8f3708;
+  --borda: #8792a2;
+  --trilho: #c3ccd8;
+  --escuro: #16202e;
+  --sobreescuro: #ffffff;
+  --neutro: #edf0f4;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --dev: #338ced;
+    --qa: #e76624;
+    --pr: #00a888;
+    --rw: #9887ef;
+    --bl: #eb6263;
+    --fundo: #10151c;
+    --lado: #171e28;
+    --cartao: #1c2430;
+    --texto: #eef2f7;
+    --suave: #aeb9c8;
+    --azul: #2a66c4;
+    --azulsuave: #1d3352;
+    --azultexto: #a9cbff;
+    --alerta: #43291a;
+    --alertatexto: #ffb98f;
+    --borda: #7a8799;
+    --trilho: #3c495a;
+    --escuro: #e4e9f0;
+    --sobreescuro: #16202e;
+    --neutro: #27313f;
+    color-scheme: dark;
+  }
+}
+:root[data-tema="escuro"] {
+  --dev: #338ced;
+  --qa: #e76624;
+  --pr: #00a888;
+  --rw: #9887ef;
+  --bl: #eb6263;
+  --fundo: #10151c;
+  --lado: #171e28;
+  --cartao: #1c2430;
+  --texto: #eef2f7;
+  --suave: #aeb9c8;
+  --azul: #2a66c4;
+  --azulsuave: #1d3352;
+  --azultexto: #a9cbff;
+  --alerta: #43291a;
+  --alertatexto: #ffb98f;
+  --borda: #7a8799;
+  --trilho: #3c495a;
+  --escuro: #e4e9f0;
+  --sobreescuro: #16202e;
+  --neutro: #27313f;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font:
+    400 16px/1.5 Inter,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--azul);
+  outline-offset: 2px;
+}
+h2.sec {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+h3.dia {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--suave);
+  margin: 20px 0 8px;
+}
+h3.dia:first-child {
+  margin-top: 0;
+}
+.suave {
+  color: var(--suave);
+  font-size: 15px;
+}
+label {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--borda);
+  border-radius: 14px;
+  background: var(--cartao);
+  font-weight: 400;
+  font-size: 16px;
+}
+textarea {
+  resize: vertical;
+  line-height: 1.5;
+  min-height: 120px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 32px;
+}
+label.linha-marca {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+.linha-marca input {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  flex: none;
+}

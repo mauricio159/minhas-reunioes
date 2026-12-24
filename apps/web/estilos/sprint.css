@@ -1,0 +1,323 @@
+/* Painel, board, card e previsão */
+.trilho {
+  position: relative;
+  height: 8px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: var(--trilho);
+}
+.trilho i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: var(--azul);
+}
+.trilho s {
+  position: absolute;
+  top: -4px;
+  width: 3px;
+  height: 16px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--texto);
+}
+.etiqueta {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--azulsuave);
+  color: var(--azultexto);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.etiqueta.ruim {
+  background: var(--alerta);
+  color: var(--alertatexto);
+}
+.travado .etiqueta {
+  background: var(--cartao);
+}
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.numero {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--cartao);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.numero span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--suave);
+}
+.numero b {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.3;
+}
+.numero small {
+  font-size: 14px;
+  color: var(--suave);
+  line-height: 1.4;
+}
+.numero.ruim {
+  background: var(--alerta);
+}
+.numero.ruim span,
+.numero.ruim small {
+  color: var(--alertatexto);
+}
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+.grade .cartao {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.grade .trio {
+  margin-top: auto;
+  padding-top: 12px;
+}
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--suave);
+}
+.trio b {
+  color: var(--texto);
+  font-size: 16px;
+  white-space: nowrap;
+}
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 12px;
+}
+.grafico {
+  margin: 0;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--cartao);
+}
+.grafico figcaption {
+  margin-bottom: 14px;
+}
+.grafico figcaption b {
+  display: block;
+  font-weight: 600;
+}
+.grafico figcaption small {
+  font-size: 14px;
+  color: var(--suave);
+}
+.barra {
+  display: grid;
+  grid-template-columns: 110px 1fr 74px;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 14px;
+}
+.barra > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.barra > div {
+  position: relative;
+  height: 16px;
+  border-left: 1px solid var(--trilho);
+}
+.barra i {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: var(--dev);
+}
+.barra s {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 2px;
+  background: var(--texto);
+}
+.barra > b {
+  font-weight: 600;
+}
+.ajuda {
+  color: var(--suave);
+  font-size: 15px;
+}
+.ajuda ul {
+  padding-left: 20px;
+  margin: 8px 0;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(210px, 1fr));
+  gap: 12px;
+  overflow-x: auto;
+  align-items: start;
+  padding-bottom: 8px;
+}
+.coluna {
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--lado);
+  min-height: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.coluna.em {
+  outline: 2px dashed var(--azul);
+}
+.coluna h2 {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 6px 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.coluna h2 span {
+  color: var(--suave);
+}
+.card {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--cartao);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.card:hover {
+  outline: 2px solid var(--trilho);
+}
+.card b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.card small {
+  font-size: 14px;
+  color: var(--suave);
+}
+.selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.selos:empty {
+  display: none;
+}
+.periodo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.periodo input {
+  margin: 0;
+  width: auto;
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.comentario {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid var(--trilho);
+  overflow-wrap: anywhere;
+}
+.comentario button {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  font-size: 20px;
+  color: var(--suave);
+}
+.log {
+  display: block;
+  margin-top: 4px;
+}
+.trecho {
+  margin-top: 8px;
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.topo-igual {
+  align-items: start;
+  gap: 20px;
+}
+.topo-igual .cartao {
+  margin-top: 8px;
+}
+.zona {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--azulsuave);
+  color: var(--azultexto);
+}
+.zona.atencao {
+  background: var(--alerta);
+  color: var(--alertatexto);
+}
+.zona.risco {
+  background: var(--alertatexto);
+  color: var(--cartao);
+}
+.faixa-previsao {
+  width: 100%;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--cartao);
+  text-align: left;
+  font-size: 15px;
+}
+.dica small {
+  display: block;
+  margin-top: 4px;
+}
+.topo-igual .dica:first-child {
+  margin-top: 0;
+}
+.barra.larga {
+  grid-template-columns: 120px 1fr 132px;
+  min-height: 48px;
+}
+.barra.larga > span {
+  white-space: normal;
+  line-height: 1.25;
+}
+.barra small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--suave);
+  line-height: 1.3;
+}

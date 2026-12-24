@@ -1,0 +1,202 @@
+/* Menu, topo, janelas, avisos e tela de entrada */
+#casca {
+  min-height: 100vh;
+  display: flex;
+  flex-wrap: wrap;
+}
+nav {
+  flex: 1 1 230px;
+  padding: 28px 16px 20px;
+  background: var(--lado);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+}
+nav .marca {
+  padding: 0 12px 18px;
+  font-size: 18px;
+  font-weight: 700;
+}
+nav button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  text-align: left;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+nav button:hover {
+  background: color-mix(in srgb, var(--cartao) 55%, transparent);
+}
+nav button[aria-current] {
+  background: var(--cartao);
+  font-weight: 600;
+}
+nav b {
+  font-weight: 600;
+}
+.selo {
+  flex: none;
+  font-size: 13px;
+  font-weight: 400;
+}
+nav h2 {
+  padding: 20px 12px 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--suave);
+}
+nav .criar {
+  color: var(--azultexto);
+  font-weight: 600;
+}
+nav .pe {
+  margin-top: auto;
+  padding: 24px 12px 0;
+  font-size: 14px;
+  color: var(--suave);
+}
+nav .pe button {
+  padding: 0;
+  min-height: 36px;
+  color: var(--azultexto);
+  font-weight: 600;
+}
+main {
+  flex: 999 1 560px;
+  min-width: 0;
+  padding: 32px 36px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.topo h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.topo p {
+  margin-top: 6px;
+  color: var(--suave);
+}
+.entrada {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.entrada > div {
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.entrada h1 {
+  font-size: 34px;
+  letter-spacing: -0.8px;
+  line-height: 1.15;
+}
+.faixa.ruim {
+  background: var(--alerta);
+  color: var(--alertatexto);
+}
+dialog {
+  width: min(520px, calc(100vw - 32px));
+  border: 0;
+  border-radius: 20px;
+  padding: 24px;
+  background: var(--cartao);
+  color: var(--texto);
+}
+dialog::backdrop {
+  background: rgb(10 16 26/0.5);
+}
+dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+dialog form.junto {
+  flex-direction: row;
+  gap: 8px;
+}
+dialog h2 {
+  font-size: 22px;
+}
+nav select {
+  margin: 0 0 4px;
+  min-height: 44px;
+  font-size: 15px;
+}
+dialog.larga {
+  width: min(760px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+}
+.janela {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.janela .cartao {
+  background: var(--neutro);
+  margin: 0;
+}
+.janela .numeros {
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+.janela .numero {
+  background: var(--neutro);
+  padding: 12px;
+}
+.janela .numero b {
+  font-size: 18px;
+}
+.janela h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 12px 0 8px;
+}
+.janela .topo {
+  flex-wrap: nowrap;
+}
+#avisos {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+}
+#avisos div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 16px;
+  background: var(--escuro);
+  color: var(--sobreescuro);
+  box-shadow: 0 4px 18px rgb(0 0 0/0.25);
+  min-height: 48px;
+}
+#avisos button {
+  min-height: 36px;
+  padding: 0 10px;
+  font-weight: 600;
+  text-decoration: underline;
+}
