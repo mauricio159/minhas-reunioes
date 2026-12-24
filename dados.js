@@ -1,22 +1,35 @@
 "use strict";
-/* Dados e sincronização. O site grava só o próprio arquivo (site.json) e lê o do celular (celular.json);
-   em cada registro vale a mudança mais recente. Nada fica gravado neste computador. */
-const TIPOS = ["projeto", "reuniao", "nota", "anexo", "tarefa"];
-const APP = "minhas-reunioes", PASTA = "Minhas Reuniões", MEU = "site.json", OUTRO = "celular.json";
+/* Dados e sincronização. O site grava só os próprios arquivos (site.json e sprintos.json) e lê o do celular (celular.json);
+   em cada registro vale a mudança mais recente. Nenhum dado fica gravado neste computador.
+   As sprints ficam em arquivo separado: ocultar uma reunião apaga e refaz o site.json, e não pode levar as sprints junto. */
+const DA_AGENDA = ["projeto", "reuniao", "nota", "anexo", "tarefa", "conta"];
+const DA_SPRINT = ["equipe", "membro", "sprint", "card", "ausencia", "feedback", "objetivo"];
+const TIPOS = [...DA_AGENDA, ...DA_SPRINT];
+const APP = "minhas-reunioes", PASTA = "Minhas Reuniões", OUTRO = "celular.json";
+const MEUS = { "site.json": DA_AGENDA, "sprintos.json": DA_SPRINT };
+const arquivoDe = (t) => (DA_SPRINT.includes(t) ? "sprintos.json" : "site.json");
 const API = "https://www.googleapis.com", ESCOPO = "https://www.googleapis.com/auth/drive.file";
 
 class Falha extends Error { constructor(codigo, m) { super(m || "HTTP " + codigo); this.codigo = codigo; } }
 
 const banco = {
   r: Object.fromEntries(TIPOS.map((t) => [t, new Map()])),
-  sujo: false,
-  todos(t) { return [...this.r[t].values()].filter((x) => !x.apagado); },
-  um(t, id) { const x = id && this.r[t].get(id); return x && !x.apagado ? x : null; },
+  sujos: new Set(), off: null,
+  get sujo() { return this.sujos.size > 0; },
+  /** Conta de e-mail desligada, ou reunião tirada do site: some com as anotações e tarefas dela, sem apagar nada. */
+  oculto(t, x) {
+    if (t === "tarefa" || t === "nota") { if (!x.reuniao) return false; x = this.r.reuniao.get(x.reuniao); if (!x || x.apagado) return false; } else if (t !== "reuniao") return false;
+    this.off ??= new Set([...this.r.conta.values()].filter((c) => !c.apagado && !c.ligada).map((c) => c.email));
+    return x.site === 0 || this.off.has(x.conta);
+  },
+  todos(t) { return [...this.r[t].values()].filter((x) => !x.apagado && !this.oculto(t, x)); },
+  um(t, id) { const x = id && this.r[t].get(id); return x && !x.apagado && !this.oculto(t, x) ? x : null; },
   gravar(t, x) {
     const antes = x.id && this.r[t].get(x.id), agora = Date.now();
     const novo = { apagado: 0, criado: agora, ...antes, ...x, id: x.id || crypto.randomUUID(), mudado: Math.max(agora, (antes?.mudado || 0) + 1) };
     this.r[t].set(novo.id, novo);
-    this.sujo = true;
+    this.off = null;
+    this.sujos.add(arquivoDe(t));
     nuvem.logo();
     return novo;
   },
@@ -24,14 +37,18 @@ const banco = {
     const x = this.r[t].get(id);
     if (!x) return;
     if (t === "nota") for (const a of this.todos("anexo")) if (a.nota === id) this.apagar("anexo", a.id);
-    if (t === "projeto") for (const f of ["reuniao", "nota", "tarefa"]) for (const y of this.todos(f)) if (y.projeto === id) this.gravar(f, { id: y.id, projeto: null });
+    if (t === "projeto") for (const f of ["reuniao", "nota", "tarefa", "sprint", "card"]) for (const y of this.todos(f)) if (y.projeto === id) this.gravar(f, { id: y.id, projeto: null });
+    if (t === "projeto") for (const y of this.todos("objetivo")) if (y.projeto === id) this.apagar("objetivo", y.id);
     if (t === "reuniao") {
       for (const n of this.todos("nota")) if (n.reuniao === id) this.apagar("nota", n.id);
       for (const y of this.todos("tarefa")) if (y.reuniao === id) this.gravar("tarefa", { id: y.id, reuniao: null });
     }
+    if (t === "equipe") for (const f of ["membro", "sprint"]) for (const y of this.todos(f)) if (y.equipe === id) this.apagar(f, y.id);
+    if (t === "sprint") for (const f of ["card", "feedback"]) for (const y of this.todos(f)) if (y.sprint === id) this.apagar(f, y.id);
+    if (t === "membro") for (const f of ["ausencia", "feedback"]) for (const y of this.todos(f)) if (y.membro === id) this.apagar(f, y.id);
     if (t === "anexo" && x.drive) nuvem.apagarArquivo(x.drive);
     this.r[t].set(id, { id, apagado: 1, mudado: Math.max(Date.now(), x.mudado + 1) });
-    this.sujo = true;
+    this.sujos.add(arquivoDe(t));
     nuvem.logo();
   },
   juntar(de) {
@@ -44,15 +61,16 @@ const banco = {
       this.r[t].set(x.id, x.apagado ? { id: x.id, apagado: 1, mudado: x.mudado, ...(x.oculto ? { oculto: 1 } : {}) } : { ...x });
       mudou = true;
     }
+    this.off = null;
     return mudou;
   },
-  tudo() { return { v: 1, em: Date.now(), r: Object.fromEntries(TIPOS.map((t) => [t, [...this.r[t].values()]])) }; },
-  limpar() { for (const t of TIPOS) this.r[t].clear(); this.sujo = false; },
+  tudo(tipos = TIPOS) { return { v: 2, em: Date.now(), r: Object.fromEntries(tipos.map((t) => [t, [...this.r[t].values()]])) }; },
+  limpar() { for (const t of TIPOS) this.r[t].clear(); this.sujos.clear(); this.off = null; },
 };
 
 const nuvem = {
   token: null, vence: 0, cliente: null, demo: false, estado: "", erro: "", em: 0, precisa: false,
-  pasta: null, meu: null, ocupado: null, alarme: 0, aoMudar: () => {}, imagens: new Map(),
+  pasta: null, vistos: {}, ocupado: null, alarme: 0, aoMudar: () => {}, imagens: new Map(),
 
   async entrar(silencioso) {
     if (!window.google?.accounts?.oauth2) throw new Error("A tela de login do Google não carregou. Confira se a rede libera accounts.google.com.");
@@ -75,7 +93,7 @@ const nuvem = {
     if (this.token) google.accounts.oauth2.revoke(this.token, () => {});
     for (const u of this.imagens.values()) URL.revokeObjectURL(u);
     this.imagens.clear();
-    Object.assign(this, { token: null, vence: 0, demo: false, pasta: null, meu: null, ["v" + MEU]: "", ["v" + OUTRO]: "", em: 0, precisa: false, erro: "" });
+    Object.assign(this, { token: null, vence: 0, demo: false, pasta: null, vistos: {}, em: 0, precisa: false, erro: "" });
     banco.limpar();
   },
 
@@ -120,7 +138,7 @@ const nuvem = {
   },
   /** Uma rodada por vez; quem chega no meio espera a atual e faz outra. */
   async sincronizar() {
-    if (this.demo) { banco.sujo = false; this.em = Date.now(); this.aoMudar(false); return; }
+    if (this.demo) { banco.sujos.clear(); this.em = Date.now(); this.aoMudar(false); return; }
     if (!this.token) return;
     if (this.ocupado) { await this.ocupado; if (!banco.sujo) return; }
     this.ocupado = this.rodada();
@@ -131,22 +149,20 @@ const nuvem = {
     try {
       const l = await this.lista();
       await this.garantirPasta(l);
-      for (const n of [OUTRO, MEU]) {
+      // Relê também os próprios arquivos: outro navegador pode ter escrito neles.
+      for (const n of [OUTRO, ...Object.keys(MEUS)]) {
         const f = l[n];
-        // Relê também o próprio arquivo: outro navegador pode ter escrito nele.
-        if (!f || this["v" + n] === f.id + f.modifiedTime) continue;
+        if (!f || this.vistos[n] === f.id + f.modifiedTime) continue;
         chegou = banco.juntar(await (await this.pedir(`${API}/drive/v3/files/${f.id}?alt=media`)).json()) || chegou;
-        this["v" + n] = f.id + f.modifiedTime;
+        this.vistos[n] = f.id + f.modifiedTime;
       }
-      if (!l[MEU]) this.meu = null;
-      else this.meu = l[MEU].id;
-      if (banco.sujo || !this.meu) {
-        banco.sujo = false;
+      for (const [n, tipos] of Object.entries(MEUS)) {
+        if (!banco.sujos.has(n) && l[n]) continue;
+        banco.sujos.delete(n);
         try {
-          const corpo = new Blob([JSON.stringify(banco.tudo())], { type: "application/json" });
-          const meta = this.meu ? {} : { name: MEU, mimeType: "application/json", parents: [this.pasta], appProperties: { app: APP } };
-          this.meu = (await this.enviar(meta, corpo, this.meu)).id;
-        } catch (e) { banco.sujo = true; throw e; }
+          const corpo = new Blob([JSON.stringify(banco.tudo(tipos))], { type: "application/json" });
+          await this.enviar(l[n] ? {} : { name: n, mimeType: "application/json", parents: [this.pasta], appProperties: { app: APP } }, corpo, l[n]?.id);
+        } catch (e) { banco.sujos.add(n); throw e; }
       }
       this.em = Date.now();
       this.erro = "";
