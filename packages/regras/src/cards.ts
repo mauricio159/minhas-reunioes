@@ -1,4 +1,4 @@
-import type { Card, Intervalo, Jornada, Periodo, Status, Tempos } from "./tipos.ts";
+import type { Card, Sprint, Intervalo, Jornada, Periodo, Status, Tempos } from "./tipos.ts";
 import { uniao, menos } from "./intervalos.ts";
 import { horas } from "./horas.ts";
 
@@ -74,6 +74,26 @@ export function bug(c: Card, motivo: string, agora = Date.now()) {
     retrabalhos: [...(c.retrabalhos || []), { i: agora, f: 0, m: motivo }],
   };
 }
+
+const PAUSA = "No backlog";
+
+/** Volta para o backlog. O que já começou guarda datas, dev e QA, com o tempo parado; o que não começou volta limpo. */
+export function paraBacklog(c: Card, agora = Date.now()) {
+  const m = { id: c.id, sprint: "" };
+  if (!c.inicio || c.status === "TODO") return { ...m, equipe: "", dev: "", qa: "" };
+  return { ...m, bloqueios: [...(c.bloqueios || []), { i: agora, f: 0, m: PAUSA }] };
+}
+
+/** Entra numa sprint, no fim da fila. Dev e QA são os lugares das mesmas pessoas na equipe dela; vazio se não estão lá. */
+export const paraSprint = (c: Card, s: Pick<Sprint, "id" | "equipe">, dev: string, qa: string, agora = Date.now()) => ({
+  id: c.id,
+  sprint: s.id,
+  equipe: s.equipe,
+  dev,
+  qa,
+  ordem: agora,
+  bloqueios: (c.bloqueios || []).map((b) => (b.f || b.m !== PAUSA ? b : { ...b, f: Math.max(agora, b.i) })),
+});
 
 /** Datas fora de ordem, em palavras; vazio quando está tudo certo. */
 export function conferir(c: Card) {

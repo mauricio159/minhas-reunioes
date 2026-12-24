@@ -152,7 +152,7 @@ export function preverProjeto(p: Projeto) {
     feitos = cs.filter((c) => c.status === "DONE").length;
   const ts = tarefas((t) => t.projeto === p.id && t.estado === 0),
     atrasadas = ts.filter(atrasada).length,
-    travados = cs.filter(Regras.bloqueado).length,
+    travados = cs.filter((c) => c.sprint && Regras.bloqueado(c)).length,
     total = Math.max(cs.length, Number(p.escopo) || 0),
     // Do backlog ainda não se sabe a equipe: entra como trabalho por vir.
     porVir = total - cs.length + cs.filter((c) => !c.sprint && !c.equipe && c.status !== "DONE").length,

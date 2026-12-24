@@ -39,13 +39,15 @@ export const presentes = (r: Encontro, membros: Membro[]) => [
   ),
 ];
 
-/** Equipe da reunião: a escolhida, ou a que tem mais gente nela (duas pessoas, ou uma em 1:1). "-" = nenhuma. */
+/** Equipe da reunião: a escolhida, ou a que tem mais gente nela (duas pessoas, ou uma em 1:1). "-" = nenhuma.
+    Quem está em várias equipes empata: vale a mais antiga, para o site e o app darem a mesma resposta. */
 export function equipeDa(r: Encontro, equipes: Equipe[], membros: Membro[]) {
   if (r.equipe === "-") return null;
   if (r.equipe) return equipes.some((e) => e.id === r.equipe) ? r.equipe : null;
   let melhor: string | null = null,
     n = r.tipo === "1:1" ? 0 : 1;
-  for (const e of equipes) {
+  const emOrdem = [...equipes].sort((a, b) => (a.criado || 0) - (b.criado || 0) || (a.id < b.id ? -1 : 1));
+  for (const e of emOrdem) {
     const k = presentes(
       r,
       membros.filter((m) => m.equipe === e.id),

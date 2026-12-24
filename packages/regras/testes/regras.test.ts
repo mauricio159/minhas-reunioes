@@ -254,6 +254,16 @@ describe("pessoas em várias equipes e alocação", () => {
     const saiu = [{ ...EQUIPE[0]!, status: "INATIVO" as const }];
     assert.equal(R.capacidade("2026-12-07", "2026-12-11", jornada, saiu, [], [], [{ m: "a", h: 8 }]).livre, 40);
   });
+  test("no empate entre equipes, a reunião é da mais antiga, em qualquer ordem", () => {
+    const l = [
+        { id: "nova", criado: 2 },
+        { id: "velha", criado: 1 },
+      ] as R.Equipe[],
+      ms = l.map((e) => ({ ...EQUIPE[0]!, id: "m" + e.id, equipe: e.id, pessoa: "a" })),
+      r = { pessoas: [{ n: "Ana Souza", e: "" }], tipo: "1:1" };
+    assert.equal(R.equipeDa(r, l, ms), "velha");
+    assert.equal(R.equipeDa(r, [...l].reverse(), ms), "velha");
+  });
   test("a mesma pessoa em equipes diferentes", () => {
     assert.equal(R.chavePessoa({ id: "a" }), "a");
     assert.equal(R.chavePessoa({ id: "z", pessoa: "a" }), "a");
@@ -264,4 +274,25 @@ test("de onde a tarefa veio", () => {
   assert.equal(R.origem({ reuniao: null }), "pontual");
   assert.equal(R.origem({ reuniao: "r" }), "reuniao");
   assert.equal(R.origem({ reuniao: "r", tipo: "sustentacao" }), "sustentacao");
+});
+
+describe("backlog", () => {
+  const s = { id: "s2", equipe: "e2" };
+  test("o que não começou volta limpo; o que começou guarda a história com o tempo parado", () => {
+    assert.deepEqual(R.paraBacklog(card({ dev: "a", qa: "c" }), 5), {
+      id: "1",
+      sprint: "",
+      equipe: "",
+      dev: "",
+      qa: "",
+    });
+    const c = card({ dev: "a", status: "DOING", inicio: t("2026-12-07T08:00") }),
+      fora = { ...c, ...R.paraBacklog(c, t("2026-12-07T12:00")) };
+    assert.equal(fora.dev, "a");
+    perto(R.tempos(fora, jornada, t("2026-12-09T18:00")).conta, 4);
+    const volta = { ...fora, ...R.paraSprint(fora, s, "a2", "", t("2026-12-10T08:00")) };
+    assert.equal(volta.equipe, "e2");
+    perto(R.tempos(volta, jornada, t("2026-12-10T10:00")).conta, 6);
+    assert.equal(R.bloqueado(volta), false);
+  });
 });

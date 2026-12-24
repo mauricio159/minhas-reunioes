@@ -261,7 +261,7 @@ export function concluir(s: Sprint, eq: Equipe) {
             "select",
             { name: "leva" },
             h("option", { value: "" }, "Vai para a próxima sprint, com todo o registro"),
-            h("option", { value: "backlog" }, "Volta para o backlog do projeto"),
+            h("option", { value: "backlog" }, "Volta para o backlog, com o tempo parado"),
           ),
         ),
       sem.length > 0 && h("div.faixa", "Ainda sem feedback: " + sem.map((m) => m.nome).join(", ")),
@@ -284,6 +284,7 @@ export function concluir(s: Sprint, eq: Equipe) {
           time,
           ref: referencia({ ...y, time }, eq),
         });
+      if (volta) for (const c of leva) banco.gravar("card", Regras.paraBacklog(c));
       for (const c of leva)
         banco.gravar("card", {
           id: c.id,

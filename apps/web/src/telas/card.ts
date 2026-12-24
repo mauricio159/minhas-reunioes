@@ -381,7 +381,13 @@ export function abrirCard(id: string) {
           ),
         ),
         r && h("p.suave", "Criado em " + r.titulo + ", " + nomeDia(r.inicio)),
-        !c.sprint && h("p.suave", "No backlog. Dev e QA se escolhem quando ele entrar numa sprint."),
+        !c.sprint &&
+          h(
+            "p.suave",
+            c.inicio
+              ? "No backlog, com o tempo parado. Continua de onde parou quando entrar numa sprint."
+              : "No backlog. Dev e QA se escolhem quando ele entrar numa sprint.",
+          ),
         h(
           "details",
           { open: aberto.datas, ontoggle: (e) => (aberto.datas = e.target.open) },
@@ -438,17 +444,8 @@ export function abrirCard(id: string) {
           c.sprint &&
             c.status !== "DONE" &&
             bt("Voltar para o backlog", () => {
-              const antes = {
-                id,
-                sprint: c.sprint,
-                equipe: c.equipe,
-                status: c.status,
-                inicio: c.inicio,
-                dev: c.dev,
-                qa: c.qa,
-              };
-              if (c.inicio) return avisar("Este card já começou. Volte para A fazer antes de tirar da sprint");
-              banco.gravar("card", { id, sprint: "", equipe: "", dev: "", qa: "" });
+              const antes = { ...c };
+              banco.gravar("card", Regras.paraBacklog(c));
               d.close();
               avisar("Card no backlog", "Desfazer", () => {
                 banco.gravar("card", antes);

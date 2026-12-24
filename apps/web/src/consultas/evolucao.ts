@@ -217,16 +217,18 @@ export function fatosDe(p: Pessoa): Fato[] {
         titulo: c.nome,
         onde: lugar,
         horas: t.conta,
-        situacao: Regras.bloqueado(c)
-          ? "Bloqueado"
-          : c.status === "DONE"
-            ? n == null
-              ? "Pronto"
-              : "Nota " + n
-            : fim
-              ? "Entregue ao QA"
-              : "Em andamento",
-        ruim: Regras.bloqueado(c) || n === 4,
+        situacao: !c.sprint
+          ? "No backlog"
+          : Regras.bloqueado(c)
+            ? "Bloqueado"
+            : c.status === "DONE"
+              ? n == null
+                ? "Pronto"
+                : "Nota " + n
+              : fim
+                ? "Entregue ao QA"
+                : "Em andamento",
+        ruim: (!!c.sprint && Regras.bloqueado(c)) || n === 4,
         textos: [],
         id: c.id,
       });

@@ -190,7 +190,7 @@ export function montar(p: Projeto): ItemLinha[] {
   for (const c of banco.todos("card"))
     if (projetoDoCard(c)?.id === p.id && (c.sprint || c.prazo)) {
       const ok = c.status === "DONE",
-        tr = Regras.bloqueado(c);
+        tr = !!c.sprint && Regras.bloqueado(c);
       l.push({
         q: c.fim || c.prazo || c.inicio || c.criado,
         tipo: "card",
@@ -199,7 +199,7 @@ export function montar(p: Projeto): ItemLinha[] {
         cls: tr ? "atraso" : ok ? "feita" : "",
         no: tr ? "atraso" : ok ? "feita" : "",
         info: junta("Card", nomeMembro(c.dev), banco.um("sprint", c.sprint)?.nome),
-        fim: tr ? "Bloqueado" : ESTADOS[c.status],
+        fim: tr ? "Bloqueado" : c.sprint ? ESTADOS[c.status] : "No backlog",
         notas: [],
       });
     }

@@ -1,4 +1,6 @@
+import * as Regras from "@sprintos/regras";
 import { abas, topo } from "../componentes/basicos.ts";
+import { naEquipe } from "../consultas/pessoas.ts";
 import { prever } from "../consultas/previsao.ts";
 import { abertas, backlogDe, nomeSprint } from "../consultas/sprints.ts";
 import { banco } from "../dados.ts";
@@ -14,8 +16,9 @@ import type { Filho } from "../nucleo/dom.ts";
 
 /** Traz o card para a sprint, no fim da fila dela. */
 function puxar(c: Card, s: Sprint) {
-  const antes = { id: c.id, sprint: c.sprint, equipe: c.equipe, ordem: c.ordem };
-  banco.gravar("card", { id: c.id, sprint: s.id, equipe: s.equipe, ordem: Date.now() });
+  const antes = { ...c, ordem: c.ordem },
+    la = (m: string) => naEquipe(m, s.equipe)?.id || "";
+  banco.gravar("card", Regras.paraSprint(c, s, la(c.dev), la(c.qa)));
   passou(s);
   desenhar();
   avisar("Card em " + s.nome, "Desfazer", () => {
@@ -32,7 +35,7 @@ function subir(l: Card[], i: number) {
   desenhar();
 }
 
-/** Cards planejados que ainda não entraram em sprint, por ordem de prioridade. */
+/** Cards planejados que não estão em nenhuma sprint, por ordem de prioridade. */
 export function telaBacklog(): Filho[] {
   const ps = banco.todos("projeto").filter((p) => !p.fim),
     soltos = backlogDe(null).length;
@@ -51,7 +54,7 @@ export function telaBacklog(): Filho[] {
     ss = abertas().filter((s) => !p || !s.projeto || s.projeto === p.id),
     campo = h("input", { "aria-label": "Nome do novo card", placeholder: "O que precisa ser entregue?" });
   return [
-    topo("Backlog", "Cards planejados que ainda não entraram em sprint. O primeiro é o mais importante"),
+    topo("Backlog", "Cards planejados que não estão em nenhuma sprint. O primeiro é o mais importante"),
     (ps.length > 1 || soltos > 0) &&
       abas(
         [...ps.map((x) => [x.id, x.nome] as const), ...(soltos ? [["", "Sem projeto"] as const] : [])],
@@ -104,7 +107,9 @@ export function telaBacklog(): Filho[] {
                     banco.um("feature", c.feature)?.nome,
                     Number(c.estimativa) > 0 ? hs(Number(c.estimativa)) : "sem estimativa",
                     c.prazo > 0 && "prazo " + curto(c.prazo),
-                    c.transbordos > 0 && "já esteve em sprint",
+                    c.inicio > 0
+                      ? "começou em " + curto(c.inicio) + ", parado"
+                      : c.transbordos > 0 && "já esteve em sprint",
                   ),
                 ),
               ),
