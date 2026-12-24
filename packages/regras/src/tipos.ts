@@ -84,6 +84,8 @@ export interface Tarefa extends Registro {
 export interface Conta extends Registro {
   email: string;
   ligada: number;
+  /** As reuniões vão para o site? Sem escolha, vale a regra de `contaNoSite`. */
+  site?: number;
 }
 
 export interface Jornada {

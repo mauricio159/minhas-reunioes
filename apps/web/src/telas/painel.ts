@@ -15,6 +15,7 @@ import {
   sprintAtual,
   sprintsDe,
 } from "../consultas/sprints.ts";
+import { primeirosPassos } from "../componentes/primeiros-passos.ts";
 import { banco } from "../dados.ts";
 import { bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
@@ -28,19 +29,19 @@ import type { Numeros } from "../consultas/sprints.ts";
 export const semEquipe = () => [
   topo(
     "Sprint",
-    "Monte a equipe para começar",
-    bt("Criar equipe", () => editarEquipe(null), "azul"),
+    "Cada equipe tem as próprias sprints, a capacidade e o painel.",
+    bt("Criar equipe", () => editarEquipe(null)),
   ),
-  h("p.suave", "Cada equipe tem as próprias sprints, a capacidade e o painel."),
+  primeirosPassos(true),
 ];
 
 export const semSprint = (titulo: string, eq: Equipe) => [
   topo(
     titulo,
     eq.nome,
-    bt("Criar sprint", () => editarSprint(null, eq), "azul"),
+    bt("Criar sprint", () => editarSprint(null, eq)),
   ),
-  h("p.suave", "Nenhuma sprint aberta nesta equipe."),
+  primeirosPassos(true) || h("p.suave", "Nenhuma sprint aberta nesta equipe."),
 ];
 
 /** O que mais acontece na sprint, além dos cards. */

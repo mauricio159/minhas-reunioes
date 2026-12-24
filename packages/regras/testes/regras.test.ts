@@ -141,6 +141,19 @@ describe("tempo e nota do card", () => {
     assert.equal(R.conferir(card({ inicio: 5, fim: 3 })), "O fim está antes de uma etapa anterior"));
 });
 
+describe("contas", () => {
+  test("sem escolha, só conta de empresa vai para o site", () => {
+    assert.equal(R.contaNoSite({ email: "eu@empresa.com.br" }), true);
+    assert.equal(R.contaNoSite({ email: "eu@gmail.com" }), false);
+    assert.equal(R.contaNoSite({ email: "eu@outlook.com.br" }), false);
+    assert.equal(R.contaNoSite({ email: "My calendar" }), false);
+  });
+  test("a escolha da pessoa vence", () => {
+    assert.equal(R.contaNoSite({ email: "eu@gmail.com", site: 1 }), true);
+    assert.equal(R.contaNoSite({ email: "eu@empresa.com.br", site: 0 }), false);
+  });
+});
+
 describe("SAFe", () => {
   test("prioridade: custo de esperar sobre o tamanho", () => {
     assert.equal(R.wsjf({ valor: 8, urgencia: 5, reducao: 3, tamanho: 2 }), 8);

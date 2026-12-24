@@ -1,0 +1,76 @@
+/* Primeiros passos */
+.passos {
+  max-width: 720px;
+  padding: 24px;
+  margin-bottom: 28px;
+  border-radius: 20px;
+  background: var(--cartao);
+}
+.passos h2 {
+  font-size: 20px;
+}
+.passos ol {
+  margin: 12px 0 16px;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+.passos li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  padding: 6px 0;
+  counter-increment: passo;
+  color: var(--suave);
+}
+.passos li::before {
+  content: counter(passo);
+  flex: none;
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+  border-radius: 50%;
+  background: var(--fundo);
+  font-weight: 600;
+  text-align: center;
+}
+.passos li.vez {
+  color: var(--texto);
+}
+.passos li.vez::before,
+.passos li.feito::before {
+  background: var(--azul);
+  color: #fff;
+}
+.passos li.feito::before {
+  content: "✓";
+}
+.passos li span {
+  flex: 1;
+  min-width: 0;
+}
+.passos li b {
+  display: block;
+  font-weight: 600;
+}
+.passos li small {
+  font-size: 14px;
+  color: var(--suave);
+}
+.conta {
+  margin-top: 12px;
+  border-radius: 16px;
+  background: var(--cartao);
+}
+.conta .chave {
+  margin-top: 0;
+  background: none;
+}
+.conta .chave + .chave {
+  padding-top: 0;
+}
+.conta .chave + .chave b {
+  font-weight: 500;
+  font-size: 15px;
+}

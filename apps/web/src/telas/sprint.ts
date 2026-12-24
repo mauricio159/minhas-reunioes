@@ -152,6 +152,9 @@ export function editarSprint(s: Sprint | null, eq: Equipe, projeto?: string | nu
     ultima = sprintsDe(eq)
       .filter((x) => projeto === undefined || x.projeto === projeto)
       .pop();
+  // Sem escolha e com um só projeto aberto, a primeira sprint é dele.
+  const unico = banco.todos("projeto").filter((p) => !p.fim);
+  projeto ??= unico.length === 1 ? unico[0]!.id : null;
   const x: RascunhoSprint =
     s ||
     (ultima

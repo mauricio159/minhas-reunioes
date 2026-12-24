@@ -2,6 +2,7 @@ import * as Regras from "@sprintos/regras";
 import { abas, topo } from "../componentes/basicos.ts";
 import { painel } from "../componentes/detalhe.ts";
 import { infoTarefa, linhaCard, linhaReuniao, linhaTarefa } from "../componentes/linhas.ts";
+import { primeirosPassos } from "../componentes/primeiros-passos.ts";
 import { resumoSprint } from "../componentes/previsao.ts";
 import { PERIODOS, atrasada, intervalo, porData, tarefas } from "../consultas/agenda.ts";
 import { ZONAS, preverProjeto, textoPrevisao } from "../consultas/previsao.ts";
@@ -60,6 +61,7 @@ export function telaHoje() {
       bt("Reunião", () => editarReuniao(null)),
       bt("Nova tarefa", () => novaTarefa(), "azul"),
     ),
+    primeirosPassos(),
     abas(PERIODOS, ui.periodo, escolherPeriodo, "Período"),
     (ss.length > 0 || ps.length > 0) &&
       h(

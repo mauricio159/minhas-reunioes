@@ -109,7 +109,7 @@ export function telaReunioes() {
   return [
     topo(
       "Reuniões",
-      "As da agenda do celular chegam sozinhas. Você também pode registrar uma aqui.",
+      "As da agenda do celular chegam sozinhas, menos as pessoais. Você também pode registrar uma aqui.",
       bt("Registrar reunião", () => editarReuniao(null), "azul"),
     ),
     abas([...PERIODOS, ["antes", "Passadas"]], ui.periodo, escolherPeriodo, "Período"),

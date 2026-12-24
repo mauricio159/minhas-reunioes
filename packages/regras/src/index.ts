@@ -7,4 +7,5 @@ export * from "./capacidade.ts";
 export * from "./previsao.ts";
 export * from "./sprints.ts";
 export * from "./safe.ts";
+export * from "./contas.ts";
 export type * from "./tipos.ts";
