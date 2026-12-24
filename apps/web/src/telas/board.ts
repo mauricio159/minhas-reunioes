@@ -1,5 +1,6 @@
 import * as Regras from "@sprintos/regras";
 import { selo, topo } from "../componentes/basicos.ts";
+import { captura } from "../componentes/captura.ts";
 import { seloZona } from "../componentes/previsao.ts";
 import { prever, textoPrevisao } from "../consultas/previsao.ts";
 import {
@@ -14,12 +15,13 @@ import {
   sprintAtual,
 } from "../consultas/sprints.ts";
 import { banco } from "../dados.ts";
-import { $, bt, h } from "../nucleo/dom.ts";
+import { bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
 import { desenhar, ir } from "../nucleo/navegacao.ts";
 import { conta, curto, hs, junta } from "../nucleo/texto.ts";
-import { abrirCard, gravarCard, mudarStatus, passou } from "./card.ts";
+import { abrirCard, mudarStatus } from "./card.ts";
 import { dentroDaSprint, semEquipe, semSprint } from "./painel/sprint.ts";
+import { objetivo } from "./retro.ts";
 import type { Card, Equipe, Membro, Status } from "@sprintos/regras";
 import type { Numeros } from "../consultas/sprints.ts";
 
@@ -30,11 +32,11 @@ export function telaBoard() {
   if (!s) return semSprint("Board", eq);
   const ms = membros(eq),
     n = numeros(s, eq),
-    pv = prever(s, eq, n);
+    pv = prever(s, eq, n),
+    excesso = Regras.acimaDoLimite(n.cs, Regras.limiteDe(eq));
   const passa = (c: Card) =>
     (!ui.filtroDev || (ui.filtroDev === "-" ? !c.dev : c.dev === ui.filtroDev)) &&
     (!ui.filtroQa || (ui.filtroQa === "-" ? !c.qa : c.qa === ui.filtroQa));
-  const campo = h("input", { "aria-label": "Nome do novo card", placeholder: "O que precisa ser feito?" });
   const filtro = (nome: string, atual: string, l: Membro[], fn: (v: string) => void) =>
     h(
       "select.curto",
@@ -55,6 +57,10 @@ export function telaBoard() {
       "section.coluna",
       { "aria-label": ESTADOS[st] },
       h("h2", ESTADOS[st], h("span", String(l.length))),
+      st === "DOING" &&
+        excesso.map((x) =>
+          h("p.excesso", `${nomeMembro(x.dev)} com ${x.cards.length}. O limite é ${Regras.limiteDe(eq)} por pessoa`),
+        ),
       l.map((x) => cardBoard(x, n, eq)),
       !l.length && h("p.suave", "Nenhum card"),
     );
@@ -84,33 +90,16 @@ export function telaBoard() {
         ms.filter((m) => m.papel === "QA"),
         (v) => (ui.filtroQa = v),
       ),
+      bt(junta("Backlog", backlogDe(s.projeto).length || ""), () => ir({ v: "backlog", id: s.projeto || undefined })),
     ),
+    objetivo(s),
     h(
       "button.previsto.faixa-previsao",
       { type: "button", onclick: () => ir({ v: "painel", id: s.id }) },
       seloZona(pv),
       h("span", junta(textoPrevisao(pv), pv.motivos[0])),
     ),
-    h(
-      "form.junto",
-      {
-        onsubmit: (e) => {
-          e.preventDefault();
-          if (!campo.value.trim()) return;
-          gravarCard({ nome: campo.value.trim() }, s);
-          passou(s);
-          desenhar();
-          $("form.junto input")?.focus();
-        },
-      },
-      campo,
-      h("button.bt.azul", { type: "submit" }, "Criar card"),
-      bt(
-        junta("Backlog", backlogDe(s.projeto).length || ""),
-        () => ir({ v: "backlog", id: s.projeto || undefined }),
-        "suave",
-      ),
-    ),
+    captura({ tipo: "card", sprint: s, projeto: s.projeto, exemplo: "Novo card. Ex.: Filtro por data @Davi por 8h" }),
     h("div.board", (Object.keys(ESTADOS) as Status[]).map(coluna)),
     dentroDaSprint(s, n),
   ];
@@ -135,7 +124,6 @@ export function cardBoard(c: Card, n: Numeros, eq: Equipe) {
     ),
     h(
       "div.selos",
-      h("span.etiqueta.tipo", "Card"),
       tr && selo("Bloqueado", "ruim"),
       c.retrabalhos?.length > 0 && selo(conta(c.retrabalhos.length, "bug", "bugs")),
       c.transbordos > 0 && selo("Veio da sprint anterior"),

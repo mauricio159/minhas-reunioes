@@ -1,6 +1,6 @@
 import * as Regras from "@sprintos/regras";
-import { historicoDa } from "../consultas/previsao.ts";
-import { ESTADOS, abertas, membros, metaDe, nomeSprint, numeros } from "../consultas/sprints.ts";
+import { daSprint, doCard } from "../consultas/retorno.ts";
+import { ESTADOS, abertas, membros, metaDe, nomeSprint } from "../consultas/sprints.ts";
 import { featuresDoCard } from "../consultas/safe.ts";
 import { naEquipe } from "../consultas/pessoas.ts";
 import { banco } from "../dados.ts";
@@ -44,18 +44,6 @@ export const gravarCard = (x: Mudanca<"card">, s: Sprint) =>
 export const gravarNoBacklog = (x: Mudanca<"card">) =>
   banco.gravar("card", { ...EM_BRANCO, sprint: "", equipe: "", projeto: null, ...x });
 
-/** Avisa, sem impedir, quando o card novo passa do que é seguro. */
-export function passou(s: Sprint) {
-  const eq = banco.um("equipe", s.equipe);
-  if (!eq) return;
-  const n = numeros(s, eq),
-    c = Regras.compromisso(n.cap.livre, historicoDa(eq, s.inicio, n.real ?? n.meta));
-  if (n.cs.length > c.seguro)
-    avisar(
-      `Card criado. A sprint tem ${n.cs.length}; ${n.cs.length > c.limite ? "o limite é " + c.limite : "o seguro é " + c.seguro}`,
-    );
-}
-
 /** Card vindo de uma reunião ou tarefa: vai para a sprint aberta da equipe; pergunta só se houver mais de uma. */
 export function criarCard(x: Mudanca<"card">, eqId?: string | null | undefined, depois?: () => void) {
   const l = abertas(),
@@ -76,7 +64,7 @@ export function criarCard(x: Mudanca<"card">, eqId?: string | null | undefined, 
     const c = gravarCard(x, y);
     depois?.();
     desenhar();
-    avisar("Card criado em " + y.nome, "Abrir", () => abrirCard(c.id));
+    avisar("Card criado. " + daSprint(y), "Abrir", () => abrirCard(c.id));
   };
   if (s) return fazer(s);
   dialogo(
@@ -103,7 +91,7 @@ export function mudarStatus(c: Card, st: Status, depois: () => void = desenhar) 
   const aplicar = (m: Mudanca<"card">) => {
     banco.gravar("card", m);
     depois();
-    avisar(ESTADOS[st], "Desfazer", () => {
+    avisar(junta(ESTADOS[st], doCard(banco.um("card", c.id)!)), "Desfazer", () => {
       banco.gravar("card", antes);
       depois();
     });

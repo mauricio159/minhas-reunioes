@@ -8,6 +8,8 @@ export interface Barra {
   valor: number | null;
   /** Segunda parte da coluna, empilhada: o que não estava planejado. */
   extra?: number;
+  /** Na linha: uma segunda medida, na mesma escala. */
+  outra?: number;
 }
 
 const figura = (titulo: string, info: string, dados: Barra[], corpo: () => HTMLElement, legenda?: [string, string]) =>
@@ -67,54 +69,75 @@ export function tendencia(
   texto: (n: number) => string,
   alvo?: { valor: number; nome: string } | null,
   teto = 0,
+  legenda?: [string, string],
 ) {
   const v = dados.map((d) => d.valor),
-    max = Math.max(teto, alvo?.valor || 0, ...v.map((x) => x || 0)) * (teto ? 1 : 1.15) || 1,
+    max =
+      Math.max(teto, alvo?.valor || 0, ...v.map((x) => x || 0), ...dados.map((d) => d.outra || 0)) *
+        (teto ? 1 : 1.15) || 1,
     x = (i: number) => (dados.length === 1 ? 50 : 4 + (i / (dados.length - 1)) * 92),
     y = (n: number) => 100 - (n / max) * 100,
     pontos = v.flatMap((n, i) => (n == null ? [] : [{ i, n }])),
     ultimo = pontos.at(-1),
     primeiro = pontos[0];
-  return figura(titulo, info, dados, () => {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("preserveAspectRatio", "none");
-    svg.setAttribute("aria-hidden", "true");
-    const linha = (d: string, c: string) => {
-      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      p.setAttribute("d", d);
-      p.setAttribute("class", c);
-      svg.append(p);
-    };
-    if (alvo) linha(`M0 ${y(alvo.valor)}H100`, "alvo");
-    if (pontos.length > 1) linha("M" + pontos.map((p) => `${x(p.i)} ${y(p.n)}`).join("L"), "traco");
-    return h(
-      "div.tendencia",
-      h(
-        "div.area",
-        svg,
-        alvo && h("span.alvo", { style: `top:${y(alvo.valor)}%` }, alvo.nome),
-        pontos.map((p) =>
-          h(
-            "span.ponto" + (p === ultimo || p === primeiro ? ".dito" : ""),
-            {
-              style: `left:${x(p.i)}%;top:${y(p.n)}%`,
-              tabindex: 0,
-              title: (dados[p.i]!.dica || dados[p.i]!.nome) + ": " + texto(p.n),
-              "aria-label": (dados[p.i]!.dica || dados[p.i]!.nome) + ": " + texto(p.n),
-            },
-            h("b", texto(p.n)),
+  return figura(
+    titulo,
+    info,
+    dados,
+    () => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 100 100");
+      svg.setAttribute("preserveAspectRatio", "none");
+      svg.setAttribute("aria-hidden", "true");
+      const linha = (d: string, c: string) => {
+        const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        p.setAttribute("d", d);
+        p.setAttribute("class", c);
+        svg.append(p);
+      };
+      if (alvo) linha(`M0 ${y(alvo.valor)}H100`, "alvo");
+      if (legenda) linha("M" + dados.map((d, i) => `${x(i)} ${y(d.outra || 0)}`).join("L"), "traco dois");
+      if (pontos.length > 1) linha("M" + pontos.map((p) => `${x(p.i)} ${y(p.n)}`).join("L"), "traco");
+      return h(
+        "div.tendencia",
+        h(
+          "div.area",
+          svg,
+          alvo && h("span.alvo", { style: `top:${y(alvo.valor)}%` }, alvo.nome),
+          legenda &&
+            dados.map((d, i) =>
+              h(
+                "span.ponto.dois" + (i === 0 || i === dados.length - 1 ? ".dito" : ""),
+                {
+                  style: `left:${x(i)}%;top:${y(d.outra || 0)}%`,
+                  title: `${d.nome}: ${texto(d.outra || 0)} ${legenda[1].toLowerCase()}`,
+                },
+                h("b", texto(d.outra || 0)),
+              ),
+            ),
+          pontos.map((p) =>
+            h(
+              "span.ponto" + (p === ultimo || p === primeiro ? ".dito" : ""),
+              {
+                style: `left:${x(p.i)}%;top:${y(p.n)}%`,
+                tabindex: 0,
+                title: (dados[p.i]!.dica || dados[p.i]!.nome) + ": " + texto(p.n),
+                "aria-label": (dados[p.i]!.dica || dados[p.i]!.nome) + ": " + texto(p.n),
+              },
+              h("b", texto(p.n)),
+            ),
           ),
         ),
-      ),
-      h(
-        "div.eixo",
-        dados.map((d, i) =>
-          h("span", { style: `left:${x(i)}%` }, dados.length > 6 ? d.nome.replace(/^\D*(?=\d)/, "") : d.nome),
+        h(
+          "div.eixo",
+          dados.map((d, i) =>
+            h("span", { style: `left:${x(i)}%` }, dados.length > 6 ? d.nome.replace(/^\D*(?=\d)/, "") : d.nome),
+          ),
         ),
-      ),
-    );
-  });
+      );
+    },
+    legenda,
+  );
 }
 
 /** Tabela de leitura; a primeira coluna abre o item. */

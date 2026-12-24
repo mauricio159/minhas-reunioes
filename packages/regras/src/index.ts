@@ -8,5 +8,7 @@ export * from "./previsao.ts";
 export * from "./sprints.ts";
 export * from "./safe.ts";
 export * from "./tarefas.ts";
+export * from "./captura.ts";
+export * from "./foco.ts";
 export * from "./contas.ts";
 export type * from "./tipos.ts";

@@ -155,6 +155,12 @@ h3.sub {
   stroke-width: 2;
   stroke-linejoin: round;
 }
+.tendencia .traco.dois {
+  stroke: var(--tar);
+}
+.ponto.dois::before {
+  background: var(--tar);
+}
 .tendencia path.alvo {
   stroke: var(--suave);
   stroke-width: 1.5;

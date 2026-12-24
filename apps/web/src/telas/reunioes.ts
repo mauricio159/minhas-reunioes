@@ -114,9 +114,9 @@ export function telaReunioes() {
     ),
     abas([...PERIODOS, ["antes", "Passadas"]], ui.periodo, escolherPeriodo, "Período"),
     h(
-      "div.colunas",
-      h("section", dentro.length ? dentro : h("p.suave", { style: "margin-top:12px" }, vazioPeriodo())),
-      painel(),
+      "section",
+      !dentro.length ? h("p.vazio", vazioPeriodo()) : ui.periodo === "antes" ? h("div.lista", dentro) : dentro,
     ),
+    painel(),
   ];
 }

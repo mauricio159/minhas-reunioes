@@ -66,7 +66,7 @@ export function telaLinha() {
       ),
   ];
   if (s) return [...alto, gantt(s)];
-  if (p) return [...alto, h("div.colunas", h("section", h("div.linha", montar(p).map(item))), painel())];
+  if (p) return [...alto, h("section", h("div.linha", montar(p).map(item))), painel()];
   return [...alto, h("p.suave", "Crie um projeto ou uma sprint para ver a linha do tempo.")];
 }
 

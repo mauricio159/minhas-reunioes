@@ -1,5 +1,6 @@
 import { ui } from "../nucleo/estado.ts";
 import { abas, topo } from "../componentes/basicos.ts";
+import { abrirCaptura } from "../componentes/captura.ts";
 import { painel } from "../componentes/detalhe.ts";
 import { blocoPrevisao, resumoSprint } from "../componentes/previsao.ts";
 import { atrasada } from "../consultas/agenda.ts";
@@ -15,7 +16,6 @@ import { pdf } from "./pdf.ts";
 import { editarReuniao } from "./reunioes.ts";
 import { planoDoPi } from "./safe/index.ts";
 import { sprintNoProjeto } from "./sprint.ts";
-import { novaTarefa } from "./tarefas.ts";
 import type { Filho } from "../nucleo/dom.ts";
 import type { Projeto, Tarefa } from "@sprintos/regras";
 
@@ -132,7 +132,7 @@ export function telaProjeto(p: Projeto) {
         $(".painel textarea")?.focus();
       }),
       bt("Gerar PDF", () => pdf(p), "escuro"),
-      bt("Nova tarefa", () => novaTarefa({ projeto: p.id }), "azul"),
+      bt("Registrar", () => abrirCaptura({ projeto: p.id }), "azul"),
     ),
     !p.fim &&
       (!pv.vazia || pv.motivos.length > 0) &&
@@ -187,7 +187,8 @@ function andamento(p: Projeto, ts: Tarefa[], ok: number): Filho[] {
         bt(safe ? "Criar iteração" : "Criar sprint", () => sprintNoProjeto(p), "suave"),
       ),
     ),
-    h("div.colunas", h("section", h("h2.sec", "Linha do tempo"), h("div.linha", montar(p).map(item))), painel()),
+    h("section", h("h2.sec", "Linha do tempo"), h("div.linha", montar(p).map(item))),
+    painel(),
   ];
 }
 

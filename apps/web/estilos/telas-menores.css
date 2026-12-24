@@ -1,14 +1,4 @@
 /* Ajustes para janelas estreitas */
-@media (max-width: 1100px) {
-  .dia-todo.com-painel {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 900px) {
-  .tres {
-    grid-template-columns: 1fr;
-  }
-}
 @media (max-width: 1000px) {
   .numeros {
     grid-template-columns: repeat(2, 1fr);
@@ -31,7 +21,17 @@
     white-space: nowrap;
     flex: none;
   }
-  nav h2 {
+  nav h2,
+  nav kbd {
+    display: none;
+  }
+  nav button.registrar {
+    margin: 0;
+  }
+  nav .ajustes {
+    display: contents;
+  }
+  nav .ajustes > * {
     display: none;
   }
   nav .marca {

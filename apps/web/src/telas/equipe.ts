@@ -149,6 +149,11 @@ export function editarEquipe(eq: Equipe | null) {
           "Horas úteis por dia, até 8",
           h("input", { type: "number", name: "horas", min: 1, max: 8, step: "0.5", value: Math.min(8, x.horas) }),
         ),
+        h(
+          "label",
+          "Cards em andamento por pessoa",
+          h("input", { type: "number", name: "limite", min: 1, max: 20, value: Regras.limiteDe(eq) }),
+        ),
       ),
       h(
         "label",
@@ -168,6 +173,7 @@ export function editarEquipe(eq: Equipe | null) {
         fim: Number(d.get("fim")),
         almoco: Number(d.get("almoco")),
         horas: Number(d.get("horas")),
+        limite: Math.max(1, Math.round(Number(d.get("limite")) || Regras.LIMITE)),
         feriados: [] as Dia[],
       };
       if (!y.nome) return false;

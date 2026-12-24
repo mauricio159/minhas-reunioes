@@ -146,7 +146,39 @@ function sprints(projeto: string, outro: string) {
         { m: carla, h: 8 },
       ],
       ref: { livre: 190, seguro: 9, limite: 12, meta: 12 },
+      objetivo: "Filial 3 consulta e movimenta o estoque sem planilha",
     });
+  const acao = (titulo: string, responsavel: string, x: Mudanca<"tarefa">) =>
+    g("tarefa", {
+      titulo,
+      responsavel,
+      projeto,
+      reuniao: null,
+      contato: "",
+      aviso: 60,
+      estado: 0,
+      adiamentos: 0,
+      fim: 0,
+      prazo: w(4, 18),
+      tipo: "melhoria",
+      sprint: s,
+      criado: w(-6, 17),
+      ...x,
+    });
+  banco.gravar("sprint", {
+    id: s0,
+    objetivo: "Primeira versão do cadastro no ar",
+    retro: {
+      alcance: 1,
+      bem: "Login pronto cedo e sem bugs.",
+      mudar: "Cards chegaram ao QA todos no fim.",
+      acoes: [
+        acao("Mandar cards menores para o QA ao longo da sprint", "Bruno Lima", {}),
+        acao("Combinar os critérios de aceite antes de começar cada card", "Ana Souza", { estado: 1, fim: w(-3, 11) }),
+      ],
+      em: w(-6, 17),
+    },
+  });
   banco.gravar("projeto", { id: projeto, inicio: w(-45, 8) });
   const c = (sp: string, nome: string, dev: string, x: Mudanca<"card">) =>
     gravarCard({ nome, dev, qa: carla, ...x }, banco.um("sprint", sp)!);
@@ -188,8 +220,8 @@ function sprints(projeto: string, outro: string) {
     bloqueios: [{ i: w(-1, 14), f: 0, m: "Aguardando acesso ao servidor" }],
   });
   c(s, "Filtro por categoria", davi, { status: "DOING", inicio: w(-1, 9), transbordos: 1 });
-  c(s, "Exportar para Excel", "", {});
-  c(s, "Tela de histórico", davi, { prazo: w(3, 18) });
+  c(s, "Exportar para Excel", "", { criado: w(-34, 9) });
+  c(s, "Tela de histórico", davi, { prazo: w(3, 18), criado: w(-24, 9) });
   g("ausencia", { membro: davi, de: k(2), ate: k(2), horas: 8 });
   for (let i = -5; i <= 4; i++)
     g("reuniao", {
@@ -281,7 +313,13 @@ function sprints(projeto: string, outro: string) {
     ["Inventário com leitor de código", 24],
     ["Aviso de estoque mínimo", 8],
   ].forEach(([nome, estimativa], i) =>
-    gravarNoBacklog({ nome: String(nome), estimativa: Number(estimativa), projeto, ordem: i + 1 }),
+    gravarNoBacklog({
+      nome: String(nome),
+      estimativa: Number(estimativa),
+      projeto,
+      ordem: i + 1,
+      criado: w(-34 + i * 12, 9),
+    }),
   );
   gravarNoBacklog({ nome: "Consulta de frete", projeto: outro, ordem: 1 });
   const fora = (titulo: string, responsavel: string, x: Mudanca<"tarefa">) =>
@@ -399,7 +437,7 @@ export function demonstrar() {
     escopo: 14,
   });
   sprints(p, p2);
-  ui.tela = { v: "painel" };
+  ui.tela = { v: "agenda" };
   ui.sel = null;
   desenhar();
 }

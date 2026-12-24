@@ -1,19 +1,155 @@
-/* Visão do dia */
-.tres {
+/* Hoje, listas e linhas */
+.hoje {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 32px;
   align-items: start;
 }
-.dia-todo.com-painel {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 1fr);
+.hoje > div {
+  display: flex;
+  flex-direction: column;
   gap: 28px;
-  align-items: start;
+  min-width: 0;
 }
-.com-painel .tres {
-  grid-template-columns: 1fr;
+.hoje > div:only-child {
+  grid-column: 1 / -1;
+  max-width: 820px;
 }
-.situacoes {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+h2.sec > span {
+  margin-left: 8px;
+  color: var(--suave);
+  font-weight: 500;
+}
+/* Um quadro só para a lista toda; as linhas se separam por um traço fino. */
+.lista {
+  border-radius: 16px;
+  background: var(--cartao);
+  overflow: hidden;
+}
+.linha-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px 8px 16px;
+  text-align: left;
+}
+.lista > .linha-item + .linha-item {
+  box-shadow: inset 0 1px 0 var(--fio);
+}
+.linha-item:hover {
+  background: var(--pouso);
+}
+.linha-item .abre {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.linha-item b {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.linha-item small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--suave);
+}
+.linha-item small em {
+  font-style: normal;
+  font-weight: 600;
+}
+.eh-card small em {
+  color: var(--cardt);
+}
+.eh-tarefa small em {
+  color: var(--tart);
+}
+.linha-item small.alerta,
+.linha-item small.alerta em {
+  color: var(--alertatexto);
+}
+.linha-item .bt {
+  flex: none;
+  min-height: 40px;
+}
+.linha-item .hora {
+  flex: none;
+  width: 44px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.linha-item.passou b,
+.linha-item.passou .hora {
+  font-weight: 400;
+  color: var(--suave);
+}
+.linha-item .marca-ok {
+  margin: 0 0 0 -8px;
+}
+.linha-item .marca-ok + .abre {
+  margin-left: -6px;
+}
+/* O desenho diz o tipo: card é um quadro azul cheio; a tarefa, um círculo verde vazado. */
+.glifo {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--neutro);
+  color: var(--suave);
+}
+.glifo .icone {
+  width: 18px;
+  height: 18px;
+}
+.glifo.azul {
+  background: #1f5fbf;
+  color: #fff;
+}
+.glifo.roxo {
+  border-radius: 50%;
+  background: #6446dc;
+  color: #fff;
+}
+.linha-item.resumo > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.linha-item.resumo {
+  padding: 14px 16px;
+}
+.linha-item.resumo .trilho {
+  height: 6px;
+  margin-top: 10px;
+}
+.linha-item.resumo .trilho s {
+  top: -3px;
+  width: 2px;
+  height: 12px;
+}
+.vazio {
+  padding: 18px 16px;
+  border-radius: 16px;
+  background: var(--cartao);
+  color: var(--suave);
+}
+details > summary {
+  padding: 6px 0;
+  color: var(--suave);
+}
+details > .lista {
+  margin-top: 8px;
+}
+@media (max-width: 1080px) {
+  .hoje {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

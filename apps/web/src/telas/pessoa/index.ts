@@ -6,6 +6,8 @@ import { bt, h } from "../../nucleo/dom.ts";
 import { ui } from "../../nucleo/estado.ts";
 import { ir } from "../../nucleo/navegacao.ts";
 import { hs, junta } from "../../nucleo/texto.ts";
+import { pauta } from "../../consultas/pauta.ts";
+import { pdfPessoa } from "../pdf-pessoa.ts";
 import { editarMembro } from "../equipe.ts";
 import { semEquipe } from "../painel/sprint.ts";
 import { evolucao } from "./evolucao.ts";
@@ -35,7 +37,8 @@ export function telaPessoa(): Filho[] {
     ];
   const parte = ui.tela.tipo || "",
     ativos = p.lugares.filter((m) => m.status !== "INATIVO"),
-    agora = compromissos(p);
+    agora = compromissos(p),
+    assuntos = pauta(p);
   return [
     topo(
       p.nome,
@@ -44,6 +47,7 @@ export function telaPessoa(): Filho[] {
           "Inativa",
         agora.map((x) => `${hs(x.h)} por dia em ${projetoDa(x.s)?.nome || x.s.nome}`).join(", "),
       ),
+      bt("Folha do 1:1 em PDF", () => pdfPessoa(p)),
       l.length > 1 &&
         h(
           "select.curto",
@@ -58,6 +62,16 @@ export function telaPessoa(): Filho[] {
         ),
     ),
     abas(PARTES, parte, (v) => ir({ v: "feedback", tipo: v }), "Parte da pessoa"),
+    parte !== "linha" &&
+      assuntos.length > 0 &&
+      h(
+        "section.pauta",
+        h("h2", "Para a próxima conversa"),
+        h(
+          "ul",
+          assuntos.map((x) => h("li", x)),
+        ),
+      ),
     ...(parte === "linha" ? linhaDaPessoa(p) : parte === "feedback" ? feedback(p) : evolucao(p)),
   ];
 }

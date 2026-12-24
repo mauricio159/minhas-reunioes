@@ -1,50 +1,20 @@
-/* Card e tarefa: cada um com a sua cor, em todas as telas. A etiqueta diz o tipo por escrito. */
+/* Card é azul e tarefa é verde, em todas as telas. O tipo também vai escrito. */
 .eh-card,
 .board .card {
   --tipo: var(--dev);
-  --tipof: var(--cardf);
   --tipot: var(--cardt);
   --tipoc: #1f5fbf;
 }
 .eh-tarefa {
   --tipo: var(--tar);
-  --tipof: var(--tarf);
   --tipot: var(--tart);
   --tipoc: #0b7566;
 }
-.cartao.eh-card,
-.tarefa.eh-tarefa,
-.board .card,
-.painel .cartao.eh-card,
-.painel .tarefa.eh-tarefa {
-  background: var(--tipof);
-}
-.cartao.eh-card,
-.board .card {
-  border-radius: 10px;
-}
-.tarefa.eh-tarefa {
-  border-radius: 24px;
-}
-.eh-card small,
-.eh-tarefa small,
-.eh-tarefa.atraso small,
-.cartao.eh-card.travado small,
-.board .card small {
-  color: var(--texto);
-  opacity: 0.82;
-}
-.etiqueta.tipo {
-  background: var(--tipoc, #1f5fbf);
-  color: #fff;
-}
-.eh-card > .selos,
-.eh-tarefa .selos {
-  margin: 0 0 4px;
+.cartao.eh-card {
+  border-radius: 14px;
 }
 .eh-tarefa .marca-ok i {
   border-color: var(--tipo);
-  background: var(--cartao);
 }
 .eh-tarefa.feita .marca-ok i {
   background: var(--tipo);
@@ -55,6 +25,10 @@
 .item b,
 .item .etiqueta.tipo {
   vertical-align: middle;
+}
+.etiqueta.tipo {
+  background: var(--tipoc, #1f5fbf);
+  color: #fff;
 }
 /* Backlog */
 .cartao.fila {
@@ -84,8 +58,4 @@
 }
 .sec-acao h2 {
   margin: 0;
-}
-.eh-card .bt,
-.eh-tarefa .bt {
-  background: var(--cartao);
 }

@@ -79,8 +79,8 @@ export interface Tarefa extends Registro {
   adiamentos: number;
   fim: Instante;
   minutos?: number;
-  /** "sustentacao": manter no ar o que já existe. Vazio: ação pontual. A que nasce em reunião se sabe por `reuniao`. */
-  tipo?: "" | "sustentacao";
+  /** "sustentacao": manter no ar o que já existe. "melhoria": ação da retrospectiva. Vazio: pontual. A que nasce em reunião se sabe por `reuniao`. */
+  tipo?: "" | "sustentacao" | "melhoria";
   /** Sprint em que ela pesa; vazio = pelo projeto e pelo prazo. */
   sprint?: string | null;
 }
@@ -103,6 +103,8 @@ export interface Jornada {
 
 export interface Equipe extends Registro, Jornada {
   nome: string;
+  /** Cards em andamento por pessoa; vazio = o padrão. */
+  limite?: number;
 }
 
 export type Papel = "DEV" | "QA";
@@ -158,6 +160,20 @@ export interface Sprint extends Registro {
   /** Sem alocação, vale todo dev ativo da equipe, com a jornada dela. */
   time?: Alocacao[];
   ref?: Referencia;
+  /** O que a sprint precisa entregar, numa frase. */
+  objetivo?: string;
+  retro?: Retro | null;
+}
+
+/** O que a equipe aprendeu. As ações são tarefas do tipo "melhoria" na sprint seguinte. */
+export interface Retro {
+  /** 1 alcançado, 2 em parte, 3 não alcançado; 0 = sem objetivo. */
+  alcance: number;
+  bem: string;
+  mudar: string;
+  /** Ids das tarefas criadas. */
+  acoes: string[];
+  em: Instante;
 }
 
 /** Trecho com início, fim (0 = ainda aberto) e motivo. */

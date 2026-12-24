@@ -1,4 +1,3 @@
-import { $ } from "./dom.ts";
 import { ui } from "./estado.ts";
 import type { Tipo } from "@sprintos/regras";
 import type { NomePeriodo, Tela } from "./estado.ts";
@@ -20,8 +19,6 @@ export const ir = (t: Tela, s: typeof ui.sel = null) => {
 export const escolher = (tipo: Tipo, id: string) => {
   ui.sel = { tipo, id };
   desenhar();
-  const p = $(".painel");
-  if (p && innerWidth < 900) p.scrollIntoView({ block: "start" });
 };
 
 export const escolherPeriodo = (p: NomePeriodo) => {

@@ -10,6 +10,7 @@ import { bt, h } from "../nucleo/dom.ts";
 import { desenhar, ir } from "../nucleo/navegacao.ts";
 import { conta, hs, junta } from "../nucleo/texto.ts";
 import { editarEquipe } from "./equipe.ts";
+import { editarRetro } from "./retro.ts";
 import type { Equipe, Projeto, Referencia, Reuniao, Sprint } from "@sprintos/regras";
 import type { Formulario } from "../nucleo/avisos.ts";
 
@@ -83,7 +84,7 @@ export function ligacaoSprint(r: Reuniao) {
 }
 
 /** Uma sprint ainda não salva. */
-export type RascunhoSprint = Pick<Sprint, "nome" | "inicio" | "fim" | "meta" | "ip"> & {
+export type RascunhoSprint = Pick<Sprint, "nome" | "inicio" | "fim" | "meta" | "ip" | "objetivo"> & {
   projeto?: string | null;
 };
 
@@ -115,6 +116,16 @@ export const camposSprint = (x: RascunhoSprint) => [
   ),
   h("label", "Nome", h("input", { name: "nome", required: true, maxlength: 80, value: x.nome })),
   h(
+    "label",
+    "Objetivo",
+    h("input", {
+      name: "objetivo",
+      maxlength: 200,
+      placeholder: "O que precisa estar pronto no fim, numa frase",
+      value: x.objetivo || "",
+    }),
+  ),
+  h(
     "div.dupla",
     h("label", "Início", h("input", { type: "date", name: "inicio", required: true, value: x.inicio })),
     h("label", "Fim", h("input", { type: "date", name: "fim", required: true, value: x.fim })),
@@ -142,6 +153,7 @@ export function lerSprint(d: Formulario) {
     meta: Number(d.get("meta")),
     projeto,
     ip: d.get("ip") && ehSafe(projeto) ? 1 : 0,
+    objetivo: d.get("objetivo").trim(),
   };
   if (!x.nome) return null;
   if (x.fim < x.inicio) {
@@ -297,6 +309,8 @@ export function concluir(s: Sprint, eq: Equipe) {
           banco.gravar("membro", { id: m.id, sprints: (m.sprints || 0) + 1 });
       banco.gravar("sprint", { id: s.id, encerrada: Date.now(), levou: leva.length });
       irSprint(n);
+      // Com a memória fresca: a retrospectiva da que acabou, com as ações já na próxima.
+      setTimeout(() => editarRetro(banco.um("sprint", s.id)!));
     },
   );
 }

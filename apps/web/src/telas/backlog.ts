@@ -1,15 +1,17 @@
 import * as Regras from "@sprintos/regras";
 import { abas, topo } from "../componentes/basicos.ts";
+import { captura } from "../componentes/captura.ts";
 import { naEquipe } from "../consultas/pessoas.ts";
+import { daSprint } from "../consultas/retorno.ts";
 import { prever } from "../consultas/previsao.ts";
 import { abertas, backlogDe, nomeSprint } from "../consultas/sprints.ts";
 import { banco } from "../dados.ts";
 import { avisar } from "../nucleo/avisos.ts";
-import { $, bt, h } from "../nucleo/dom.ts";
+import { bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
 import { desenhar, ir } from "../nucleo/navegacao.ts";
 import { conta, curto, hs, junta } from "../nucleo/texto.ts";
-import { abrirCard, gravarNoBacklog, passou } from "./card.ts";
+import { abrirCard } from "./card.ts";
 import { editarProjeto } from "./projeto.ts";
 import type { Card, Sprint } from "@sprintos/regras";
 import type { Filho } from "../nucleo/dom.ts";
@@ -19,9 +21,8 @@ function puxar(c: Card, s: Sprint) {
   const antes = { ...c, ordem: c.ordem },
     la = (m: string) => naEquipe(m, s.equipe)?.id || "";
   banco.gravar("card", Regras.paraSprint(c, s, la(c.dev), la(c.qa)));
-  passou(s);
   desenhar();
-  avisar("Card em " + s.nome, "Desfazer", () => {
+  avisar(daSprint(s), "Desfazer", () => {
     banco.gravar("card", antes);
     desenhar();
   });
@@ -51,8 +52,7 @@ export function telaBacklog(): Filho[] {
   const id = ui.tela.id ?? (ps[0]?.id || ""),
     p = banco.um("projeto", id),
     l = backlogDe(p?.id || null),
-    ss = abertas().filter((s) => !p || !s.projeto || s.projeto === p.id),
-    campo = h("input", { "aria-label": "Nome do novo card", placeholder: "O que precisa ser entregue?" });
+    ss = abertas().filter((s) => !p || !s.projeto || s.projeto === p.id);
   return [
     topo("Backlog", "Cards planejados que não estão em nenhuma sprint. O primeiro é o mais importante"),
     (ps.length > 1 || soltos > 0) &&
@@ -76,20 +76,11 @@ export function telaBacklog(): Filho[] {
           })
           .join(" "),
       ),
-    h(
-      "form.junto",
-      {
-        onsubmit: (e) => {
-          e.preventDefault();
-          if (!campo.value.trim()) return;
-          gravarNoBacklog({ nome: campo.value.trim(), projeto: p?.id || null, ordem: l.length + 1 });
-          desenhar();
-          $("form.junto input")?.focus();
-        },
-      },
-      campo,
-      h("button.bt.azul", { type: "submit" }, "Criar card"),
-    ),
+    captura({
+      tipo: "card",
+      projeto: p?.id || null,
+      exemplo: "O que precisa ser entregue? Ex.: Filtro por data por 8h",
+    }),
     h(
       "section",
       l.length

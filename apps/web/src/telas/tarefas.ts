@@ -1,16 +1,18 @@
 import * as Regras from "@sprintos/regras";
 import { abas, topo } from "../componentes/basicos.ts";
+import { abrirCaptura } from "../componentes/captura.ts";
 import { painel } from "../componentes/detalhe.ts";
 import { infoTarefa, linhaTarefa } from "../componentes/linhas.ts";
 import { tarefas } from "../consultas/agenda.ts";
 import { abertas, nomeSprint } from "../consultas/sprints.ts";
 import { pessoas } from "../consultas/pessoas.ts";
+import { daTarefa, doDia } from "../consultas/retorno.ts";
 import { banco } from "../dados.ts";
 import { avisar, dialogo } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
 import { desenhar, escolher } from "../nucleo/navegacao.ts";
-import { DIA, deCampo, longo, paraCampo, zero } from "../nucleo/texto.ts";
+import { DIA, deCampo, junta, longo, paraCampo, zero } from "../nucleo/texto.ts";
 import type { Tarefa } from "@sprintos/regras";
 import type { Mudanca } from "@sprintos/dados";
 import type { Formulario } from "../nucleo/avisos.ts";
@@ -19,7 +21,7 @@ export function mudarTarefa(t: Tarefa, e: number) {
   const antes = { id: t.id, estado: t.estado, fim: t.fim };
   banco.gravar("tarefa", { id: t.id, estado: e, fim: e ? Date.now() : 0 });
   desenhar();
-  avisar(["Tarefa reaberta", "Tarefa concluída", "Tarefa cancelada"][e] || "", "Desfazer", () => {
+  avisar(junta(["Tarefa reaberta", "Concluída", "Tarefa cancelada"][e], doDia()), "Desfazer", () => {
     banco.gravar("tarefa", antes);
     desenhar();
   });
@@ -48,6 +50,7 @@ export function adiar(t: Tarefa) {
         adiamentos: (t.adiamentos || 0) + (t.prazo ? 1 : 0),
       });
       desenhar();
+      avisar("Adiada. " + daTarefa(banco.um("tarefa", t.id)!));
     },
   );
 }
@@ -72,7 +75,7 @@ export function novaTarefa(base: Mudanca<"tarefa"> = {}) {
       });
       if (ui.tela.v === "projeto" || ui.sel) desenhar();
       else escolher("tarefa", x.id);
-      avisar("Tarefa criada");
+      avisar("Tarefa criada. " + daTarefa(x));
     },
   );
 }
@@ -206,13 +209,14 @@ export function telaAvulsas() {
     topo(
       "Tarefas",
       "O que apareceu fora do backlog: ações pontuais, sustentação e o que saiu das reuniões",
-      bt("Nova tarefa", () => novaTarefa(), "azul"),
+      bt("Nova tarefa", () => abrirCaptura(), "azul"),
     ),
     abas(
       [
         ["", "Todas"],
         ["reuniao", "De reunião"],
         ["sustentacao", "Sustentação"],
+        ["melhoria", "Melhorias"],
         ["pontual", "Pontuais"],
         ["avulsas", "Sem projeto"],
       ],
@@ -225,16 +229,23 @@ export function telaAvulsas() {
       "De onde vieram",
     ),
     h(
-      "div.colunas",
-      h(
-        "section",
-        ab.length ? ab.map((t) => linhaTarefa(t, infoTarefa(t, true))) : h("p.suave", "Nenhuma tarefa aberta"),
-        ou.length > 0 && [
-          h("h3.dia", "Encerradas"),
-          ou.map((t) => linhaTarefa(t, t.estado === 1 ? "Concluída em " + longo(t.fim) : "Cancelada")),
-        ],
-      ),
-      painel(),
+      "section",
+      ab.length
+        ? h(
+            "div.lista",
+            ab.map((t) => linhaTarefa(t, infoTarefa(t, true))),
+          )
+        : h("p.vazio", "Nenhuma tarefa aberta"),
+      ou.length > 0 &&
+        h(
+          "details",
+          h("summary", "Encerradas, " + ou.length),
+          h(
+            "div.lista",
+            ou.map((t) => linhaTarefa(t, t.estado === 1 ? "Concluída em " + longo(t.fim) : "Cancelada")),
+          ),
+        ),
     ),
+    painel(),
   ];
 }

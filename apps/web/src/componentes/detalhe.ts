@@ -8,6 +8,7 @@ import { banco } from "../dados.ts";
 import { Formulario, avisar, confirmar, dialogo } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
+import { icone } from "../nucleo/icones.ts";
 import { desenhar, ir } from "../nucleo/navegacao.ts";
 import { conta, diaHora, hora, junta, longo, nomeDia } from "../nucleo/texto.ts";
 import { criarCard } from "../telas/card.ts";
@@ -16,19 +17,34 @@ import { ligacaoSprint } from "../telas/sprint.ts";
 import { adiar, camposTarefa, contato, lerTarefa, mudarTarefa, novaTarefa } from "../telas/tarefas.ts";
 import type { Reuniao, Tarefa } from "@sprintos/regras";
 
-/** O item escolhido: reunião, tarefa ou anotação. */
+/** O item escolhido abre ao lado, por cima da tela, sem empurrar a lista. */
 export function painel() {
   const { tipo, id } = ui.sel ?? { tipo: null, id: "" };
   const t = tipo === "tarefa" && banco.um("tarefa", id),
     n = tipo === "nota" && banco.um("nota", id),
     r = tipo === "reuniao" && banco.um("reuniao", id);
-  if (t) return painelTarefa(t);
-  if (r) return painelReuniao(r);
-  return h(
-    "section.painel",
-    { "aria-label": "Detalhe" },
-    n ? [h("h2", "Anotação"), blocoNota(n)] : h("p.suave", "Escolha um item para ver, anotar ou editar."),
+  const x = t
+    ? painelTarefa(t)
+    : r
+      ? painelReuniao(r)
+      : n && h("section.painel", { "aria-label": "Detalhe" }, h("h2", "Anotação"), blocoNota(n));
+  if (!x) return null;
+  x.classList.add("gaveta");
+  x.prepend(
+    h(
+      "button.fechar",
+      {
+        type: "button",
+        "aria-label": "Fechar detalhe",
+        onclick: () => {
+          ui.sel = null;
+          desenhar();
+        },
+      },
+      icone("fechar"),
+    ),
   );
+  return x;
 }
 
 function painelReuniao(x: Reuniao) {

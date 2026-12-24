@@ -110,6 +110,32 @@ export function resumoSprint(s: Sprint, curta?: boolean) {
   );
 }
 
+/** A sprint numa linha: situação, quanto falta e quando termina. */
+export function linhaSprint(s: Sprint) {
+  const eq = banco.um("equipe", s.equipe);
+  if (!eq) return null;
+  const n = numeros(s, eq),
+    p = prever(s, eq, n);
+  return h(
+    "button.linha-item.resumo",
+    { type: "button", onclick: () => irSprint(s, "board") },
+    h(
+      "span",
+      h("b", nomeSprint(s)),
+      h(
+        "small",
+        junta(
+          n.prontos.length + " de " + conta(n.cs.length, "card", "cards"),
+          conta(n.faltam, "dia útil", "dias úteis"),
+          textoPrevisao(p),
+        ),
+      ),
+      barra(n),
+    ),
+    seloZona(p),
+  );
+}
+
 export const barra = (n: Numeros) =>
   h(
     "div.trilho",

@@ -1,6 +1,7 @@
 import { grafico, selo, topo } from "../../componentes/basicos.ts";
 import { numero, tendencia } from "../../componentes/graficos.ts";
-import { linhaTarefa } from "../../componentes/linhas.ts";
+import { abrirCaptura } from "../../componentes/captura.ts";
+import { glifo, linhaTarefa } from "../../componentes/linhas.ts";
 import { blocoPrevisao, telaGargalos } from "../../componentes/previsao.ts";
 import { quem } from "../../consultas/agenda.ts";
 import { evolucaoEquipe, textoOrigens } from "../../consultas/evolucao.ts";
@@ -24,8 +25,8 @@ import { ui } from "../../nucleo/estado.ts";
 import { ir } from "../../nucleo/navegacao.ts";
 import { conta, dataCurta, diaHora, hs, junta, nt } from "../../nucleo/texto.ts";
 import { editarEquipe, verPessoa } from "../equipe.ts";
+import { blocoRetro, objetivo } from "../retro.ts";
 import { concluir, editarSprint } from "../sprint.ts";
-import { novaTarefa } from "../tarefas.ts";
 import type { Card, Equipe, Membro, Reuniao, Sprint, Tarefa } from "@sprintos/regras";
 import type { Numeros } from "../../consultas/sprints.ts";
 
@@ -58,10 +59,14 @@ export function dentroDaSprint(s: Sprint, n: Numeros) {
     };
   const linha = (r: Reuniao) =>
     h(
-      "button.cartao",
-      { type: "button", onclick: () => abre(r) },
-      h("b", r.titulo),
-      h("small", junta(diaHora(r.inicio), r.tipo !== "Reunião" && r.tipo)),
+      "div.linha-item",
+      glifo("reuniao", "neutro"),
+      h(
+        "button.abre",
+        { type: "button", onclick: () => abre(r) },
+        h("b", r.titulo),
+        h("small", junta(diaHora(r.inicio), r.tipo !== "Reunião" && r.tipo)),
+      ),
     );
   const abreT = (t: Tarefa) =>
       ir(t.projeto ? { v: "projeto", id: t.projeto } : { v: "avulsas" }, { tipo: "tarefa", id: t.id }),
@@ -72,22 +77,31 @@ export function dentroDaSprint(s: Sprint, n: Numeros) {
     h(
       "section",
       h("h2.sec", "Reuniões"),
-      vem.slice(0, 4).map(linha),
+      vem.length > 0 && h("div.lista", vem.slice(0, 4).map(linha)),
       !n.reunioes.length && h("p.suave", "Nenhuma reunião nesta sprint"),
       vem.length + foi.length > Math.min(4, vem.length) &&
-        h("details", h("summary", "Ver todas, " + n.reunioes.length), [...vem.slice(4), ...foi].map(linha)),
+        h(
+          "details",
+          h("summary", "Ver todas, " + n.reunioes.length),
+          h("div.lista", [...vem.slice(4), ...foi].map(linha)),
+        ),
     ),
     h(
       "section",
       h(
         "div.sec-acao",
         h("h2.sec", junta("Tarefas fora do plano", ts.length > 0 && ok.length + " de " + ts.length)),
-        !s.encerrada && bt("Nova tarefa", () => novaTarefa({ projeto: s.projeto, sprint: s.id }), "suave"),
+        !s.encerrada &&
+          bt("Nova tarefa", () => abrirCaptura({ tipo: "tarefa", projeto: s.projeto, sprint: s }), "suave"),
       ),
-      ts
-        .filter((t) => t.estado === 0)
-        .map((t) => linhaTarefa(t, junta(quem(t), t.prazo ? diaHora(t.prazo) : "Sem prazo"), () => abreT(t))),
-      ok.map((t) => linhaTarefa(t, quem(t), () => abreT(t))),
+      ts.length > 0 &&
+        h(
+          "div.lista",
+          ts
+            .filter((t) => t.estado === 0)
+            .map((t) => linhaTarefa(t, junta(quem(t), t.prazo ? diaHora(t.prazo) : "Sem prazo"), () => abreT(t))),
+          ok.map((t) => linhaTarefa(t, quem(t), () => abreT(t))),
+        ),
       !ts.length &&
         h(
           "p.suave",
@@ -169,6 +183,7 @@ export function painelSprint() {
         s.encerrada ? null : bt("Concluir sprint", () => concluir(s, eq), "escuro"),
       ),
     ),
+    objetivo(s),
     juntas.length > 0 &&
       h(
         "div.faixa",
@@ -234,6 +249,7 @@ export function painelSprint() {
       ),
     ),
     telaGargalos(n, eq, hist[hist.length - 1]),
+    blocoRetro(s, eq),
     dentroDaSprint(s, n),
     h(
       "section",

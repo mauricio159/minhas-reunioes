@@ -4,55 +4,93 @@ import { ESTADOS, abertas, nomeMembro } from "../consultas/sprints.ts";
 import { banco } from "../dados.ts";
 import { bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
-import { escolher } from "../nucleo/navegacao.ts";
+import { escolher, ir } from "../nucleo/navegacao.ts";
 import { conta, curto, diaHora, hora, junta, nomeDia } from "../nucleo/texto.ts";
 import { abrirCard } from "../telas/card.ts";
 import { adiar, mudarTarefa } from "../telas/tarefas.ts";
-import type { Card, Reuniao, Tarefa } from "@sprintos/regras";
+import { icone } from "../nucleo/icones.ts";
+import type { NomeIcone } from "../nucleo/icones.ts";
+import type { Card, Combinado, Origem, Reuniao, Tarefa } from "@sprintos/regras";
+
+/** O desenho que diz o tipo antes de ler: card é um quadro azul; combinado e conversa, roxo. */
+export const glifo = (nome: NomeIcone, cor: string) => h("span.glifo." + cor, icone(nome));
+
+/** Só a tarefa tem círculo, porque só ela se conclui com um toque. */
+export const botaoConcluir = (t: Tarefa) =>
+  h(
+    "button.marca-ok",
+    {
+      type: "button",
+      "aria-label": (t.estado === 1 ? "Reabrir: " : "Concluir: ") + t.titulo,
+      onclick: () => mudarTarefa(t, t.estado === 1 ? 0 : 1),
+    },
+    h("i"),
+  );
+
+const TIPO_TAREFA: Record<Origem, string> = {
+  pontual: "Tarefa",
+  reuniao: "Tarefa de reunião",
+  sustentacao: "Sustentação",
+  melhoria: "Melhoria",
+};
+
+/** Tipo em destaque e o resto da informação, na mesma linha. */
+const meta = (tipo: string, info: string, ruim = false) =>
+  h("small" + (ruim ? ".alerta" : ""), h("em", tipo), info && " · " + info);
 
 export function linhaCard(c: Card) {
-  const tr = Regras.bloqueado(c);
+  const tr = Regras.bloqueado(c) && !!c.sprint;
   return h(
-    "button.cartao.eh-card" + (tr ? ".travado" : ""),
-    { type: "button", onclick: () => abrirCard(c.id) },
-    h("div.selos", h("span.etiqueta.tipo", "Card"), tr && h("span.etiqueta.ruim", "Bloqueado")),
-    h("b", c.nome),
+    "div.linha-item.eh-card",
+    glifo("card", "azul"),
     h(
-      "small",
-      junta(
-        tr ? c.bloqueios.find((b) => !b.f)?.m : ESTADOS[c.status],
-        nomeMembro(c.dev),
-        c.prazo > 0 && "prazo " + curto(c.prazo),
+      "button.abre",
+      { type: "button", onclick: () => abrirCard(c.id) },
+      h("b", c.nome),
+      meta(
+        "Card",
+        junta(
+          tr ? "Bloqueado: " + c.bloqueios.find((b) => !b.f)?.m : ESTADOS[c.status],
+          nomeMembro(c.dev),
+          c.prazo > 0 && "prazo " + curto(c.prazo),
+        ),
+        tr,
       ),
     ),
   );
 }
 
 export function linhaTarefa(t: Tarefa, info: string, abrir?: () => void) {
-  const c = t.estado === 1 ? "feita" : atrasada(t) ? "atraso" : "";
+  const o = Regras.origem(t);
   return h(
-    "div.tarefa.eh-tarefa" + (c && "." + c),
-    h(
-      "button.marca-ok",
-      {
-        type: "button",
-        "aria-label": (t.estado === 1 ? "Reabrir: " : "Concluir: ") + t.titulo,
-        onclick: () => mudarTarefa(t, t.estado === 1 ? 0 : 1),
-      },
-      h("i"),
-    ),
+    "div.tarefa.linha-item.eh-tarefa" + (t.estado === 1 ? ".feita" : atrasada(t) ? ".atraso" : ""),
+    botaoConcluir(t),
     h(
       "button.abre",
       { type: "button", onclick: () => (abrir ? abrir() : escolher("tarefa", t.id)) },
-      h(
-        "div.selos",
-        h("span.etiqueta.tipo", junta("Tarefa", Regras.ORIGENS[Regras.origem(t)].toLowerCase())),
-        atrasada(t) && h("span.etiqueta.ruim", "Atrasada"),
-      ),
       h("b", t.titulo),
-      h("small", info),
+      meta(TIPO_TAREFA[o], info, atrasada(t)),
     ),
     atrasada(t) && bt("Adiar", () => adiar(t)),
+  );
+}
+
+export function linhaCombinado(c: Combinado) {
+  return h(
+    "div.linha-item",
+    glifo("combinado", "roxo"),
+    h(
+      "button.abre",
+      {
+        type: "button",
+        onclick: () => {
+          ui.membroId = c.membro;
+          ir({ v: "feedback", tipo: "feedback" });
+        },
+      },
+      h("b", c.texto),
+      meta("Combinado", nomeMembro(c.membro)),
+    ),
   );
 }
 
@@ -73,16 +111,20 @@ export const infoTarefa = (t: Tarefa, dia?: boolean) =>
 
 export const linhaReuniao = (r: Reuniao, dia?: boolean) =>
   h(
-    "button.cartao",
-    { type: "button", onclick: () => escolher("reuniao", r.id) },
-    h("b", r.titulo),
+    "div.linha-item" + (r.fim <= Date.now() && !dia ? ".passou" : ""),
+    h("span.hora", hora(r.inicio)),
     h(
-      "small",
-      junta(
-        dia ? diaHora(r.inicio) : hora(r.inicio) + " às " + hora(r.fim),
-        r.tipo !== "Reunião" && r.tipo,
-        vao(r) > 1 && conta(vao(r), "pessoa", "pessoas"),
-        banco.um("projeto", r.projeto)?.nome,
+      "button.abre",
+      { type: "button", onclick: () => escolher("reuniao", r.id) },
+      h("b", r.titulo),
+      h(
+        "small",
+        junta(
+          dia ? nomeDia(r.inicio) : "até " + hora(r.fim),
+          r.tipo !== "Reunião" && r.tipo,
+          vao(r) > 1 && conta(vao(r), "pessoa", "pessoas"),
+          banco.um("projeto", r.projeto)?.nome,
+        ),
       ),
     ),
   );
@@ -101,13 +143,16 @@ export function porDia(de: number, ate: number, comTarefas: boolean, fora: Card[
     for (const c of banco.todos("card"))
       if (c.status !== "DONE" && c.prazo >= de && c.prazo < ate && !fora.includes(c))
         l.push([c.prazo, () => linhaCard(c)]);
+    for (const c of banco.todos("combinado"))
+      if (!c.estado && c.prazo >= Math.max(de, Date.now()) && c.prazo < ate) l.push([c.prazo, () => linhaCombinado(c)]);
   }
   const r: HTMLElement[] = [];
-  let dia = "";
+  let dia = "",
+    grupo: HTMLElement | null = null;
   for (const [q, f] of l.sort((a, b) => a[0] - b[0])) {
     const d = nomeDia(q);
-    if (d !== dia) r.push(h("h3.dia", (dia = d)));
-    r.push(f());
+    if (d !== dia || !grupo) r.push(h("h3.dia", (dia = d)), (grupo = h("div.lista")));
+    grupo.append(f());
   }
   return r;
 }

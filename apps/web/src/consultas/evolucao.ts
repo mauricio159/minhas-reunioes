@@ -67,6 +67,19 @@ export const evolucaoProjeto = (p: Projeto, n = 8) =>
     n,
   ).map((s) => pontoDa(s, banco.um("equipe", s.equipe)!));
 
+/** Quantos cards o projeto tinha no fim de cada sprint, contando o backlog. */
+export function escopoEm(p: Projeto, l: Ponto[]) {
+  const nasceu = banco
+    .todos("card")
+    .filter((c) => projetoDoCard(c)?.id === p.id)
+    .map((c) => Regras.nasceu(c, inicioDa(banco.um("sprint", c.sprint))));
+  return l.map((x) => {
+    const fim = Math.min(Date.now(), Regras.deChave(Regras.mais(x.s.fim, 1)));
+    return nasceu.filter((q) => q < fim).length;
+  });
+}
+const inicioDa = (s: Sprint | null) => (s ? Regras.deChave(s.inicio) : 0);
+
 /** Projetos em que a equipe já trabalhou, os abertos primeiro. */
 export const projetosDaEquipe = (eq: Equipe) =>
   [...new Set([...sprintsDe(eq)].reverse().map((s) => projetoDa(s)))].filter((p) => p !== null);
@@ -81,6 +94,7 @@ export const porOrigem = (l: Tarefa[]) =>
 const VARIAS: Record<Origem, [string, string]> = {
   reuniao: ["de reunião", "de reunião"],
   sustentacao: ["de sustentação", "de sustentação"],
+  melhoria: ["de melhoria", "de melhoria"],
   pontual: ["pontual", "pontuais"],
 };
 /** "2 de reunião, 1 pontual" */

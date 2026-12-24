@@ -1,0 +1,176 @@
+/* Registrar por uma frase */
+.captura {
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--cartao);
+  box-shadow: 0 0 0 1.5px var(--trilho);
+}
+.captura:focus-within {
+  box-shadow: 0 0 0 2px var(--azul);
+}
+.captura-linha {
+  display: flex;
+  gap: 6px;
+}
+.captura input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+.captura input::placeholder {
+  color: var(--suave);
+  opacity: 1;
+}
+.captura .bt {
+  min-height: 48px;
+  border-radius: 13px;
+}
+.entendido {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 8px 8px;
+}
+.entendido select {
+  width: auto;
+  max-width: 230px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 28px 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background-color: var(--neutro);
+  font-size: 14px;
+  color: var(--suave);
+}
+.entendido select.cheio {
+  background-color: var(--azulsuave);
+  color: var(--azultexto);
+  font-weight: 600;
+}
+dialog.rapida {
+  margin-top: 16vh;
+}
+dialog.rapida h2 {
+  margin-bottom: 14px;
+}
+dialog.rapida .captura {
+  background: var(--fundo);
+}
+dialog.rapida p {
+  margin-top: 14px;
+}
+/* Detalhe ao lado, por cima da tela */
+.gaveta.painel {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 100vw);
+  padding: 28px 24px 40px;
+  border-radius: 24px 0 0 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow:
+    0 0 0 1px var(--fio),
+    0 12px 48px rgb(10 20 40/0.22);
+}
+.gaveta .fechar {
+  position: absolute;
+  top: 18px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.gaveta .fechar:hover {
+  background: var(--neutro);
+}
+.gaveta > div:nth-child(2),
+.gaveta > h2 {
+  padding-right: 44px;
+}
+.gaveta .linha-item {
+  padding: 6px 10px;
+}
+@media (max-width: 640px) {
+  .gaveta.painel {
+    border-radius: 0;
+  }
+}
+/* Assuntos do 1:1, objetivo e aprendizado */
+.pauta {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--azulsuave);
+}
+.pauta h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+.pauta ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.objetivo {
+  font-size: 17px;
+}
+.objetivo b {
+  font-weight: 600;
+}
+.objetivo .etiqueta {
+  margin-left: 10px;
+}
+.aprendizado > div {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--cartao);
+  white-space: pre-wrap;
+}
+.aprendizado small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--suave);
+}
+.sugestao {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  font-weight: 400;
+}
+.sugestao input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 2px 0 0;
+}
+.sugestao b {
+  display: block;
+  font-weight: 600;
+}
+.sugestao small {
+  font-size: 14px;
+  color: var(--suave);
+}
+.excesso {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--alerta);
+  color: var(--alertatexto);
+  font-size: 14px;
+}
+dialog textarea {
+  min-height: 72px;
+}

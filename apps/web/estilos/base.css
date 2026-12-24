@@ -20,7 +20,9 @@
   --trilho: #c3ccd8;
   --escuro: #16202e;
   --sobreescuro: #ffffff;
-  --neutro: #edf0f4;
+  --neutro: #eceff3;
+  --fio: #e6eaef;
+  --pouso: #f8fafc;
   --tar: #0f8a78;
   --cardf: #e6effc;
   --cardt: #1a4f9c;
@@ -50,6 +52,8 @@
     --escuro: #e4e9f0;
     --sobreescuro: #16202e;
     --neutro: #27313f;
+    --fio: #27313f;
+    --pouso: #212a38;
     --tar: #12a08c;
     --cardf: #1b2f4b;
     --cardt: #a9cbff;
@@ -79,6 +83,8 @@
   --escuro: #e4e9f0;
   --sobreescuro: #16202e;
   --neutro: #27313f;
+  --fio: #27313f;
+  --pouso: #212a38;
   --tar: #12a08c;
   --cardf: #1b2f4b;
   --cardt: #a9cbff;
@@ -97,7 +103,7 @@ body {
   background: var(--fundo);
   color: var(--texto);
   font:
-    400 16px/1.5 Inter,
+    400 16px/1.5 "Segoe UI Variable Text",
     "Segoe UI",
     system-ui,
     sans-serif;
@@ -125,9 +131,9 @@ p {
   outline-offset: 2px;
 }
 h2.sec {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 h3.dia {
   font-size: 15px;

@@ -38,5 +38,5 @@ export const ui = {
   fatos: "tudo" as "tudo" | "cards" | "tarefas" | "conversas" | "ausencias",
   quantos: 40,
   /** Lista de tarefas: de onde vieram. */
-  origem: "" as "" | "avulsas" | "reuniao" | "sustentacao" | "pontual",
+  origem: "" as "" | "avulsas" | "reuniao" | "sustentacao" | "melhoria" | "pontual",
 };

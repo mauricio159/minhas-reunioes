@@ -7,7 +7,7 @@
 .bt {
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 22px;
+  border-radius: 13px;
   background: var(--neutro);
   font-size: 15px;
   font-weight: 600;
@@ -62,45 +62,9 @@
   font-weight: 600;
   margin-bottom: 8px;
 }
-.tarefa {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 14px 6px 6px;
-  border-radius: 16px;
-  background: var(--cartao);
-  margin-top: 8px;
-}
-.painel .tarefa,
-.painel .cartao {
-  background: var(--neutro);
-}
-.tarefa.atraso {
-  background: var(--alerta);
-}
-.tarefa .abre {
-  flex: 1;
-  min-width: 0;
-  text-align: left;
-  padding: 6px 0;
-  min-height: 44px;
-  overflow-wrap: anywhere;
-}
-.tarefa .abre b {
-  display: block;
-  font-weight: 600;
-  line-height: 1.35;
-}
 .tarefa.feita b {
   text-decoration: line-through;
   font-weight: 400;
-}
-.tarefa small {
-  font-size: 14px;
-  color: var(--suave);
-}
-.tarefa.atraso small {
-  color: var(--alertatexto);
 }
 .marca-ok {
   flex: none;
@@ -294,27 +258,36 @@ select.curto {
   width: auto;
   margin: 0;
   min-height: 44px;
-  border-radius: 22px;
+  border: 0;
+  border-radius: 13px;
+  background-color: var(--neutro);
   font-size: 15px;
   max-width: 220px;
 }
 .abas {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--neutro);
 }
 .abas button {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 22px;
-  background: var(--neutro);
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 11px;
   font-size: 15px;
   font-weight: 600;
   color: var(--suave);
 }
+.abas button:hover {
+  color: var(--texto);
+}
 .abas button[aria-pressed="true"] {
-  background: var(--azul);
-  color: var(--sobre);
+  background: var(--cartao);
+  color: var(--texto);
+  box-shadow: 0 1px 3px rgb(10 20 40/0.14);
 }
 .cartao.travado,
 .card.travado {

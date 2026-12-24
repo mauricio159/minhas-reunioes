@@ -115,6 +115,41 @@
     margin-top: 4pt;
     overflow-wrap: anywhere;
   }
+  #papel h2 {
+    font-size: 14pt;
+    margin: 16pt 0 6pt;
+    break-after: avoid;
+  }
+  #papel ul {
+    margin: 0;
+    padding-left: 14pt;
+  }
+  #papel li {
+    margin-bottom: 3pt;
+  }
+  #papel table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5pt;
+  }
+  #papel th {
+    text-align: left;
+    font-weight: 600;
+    color: #4d586a;
+  }
+  #papel th,
+  #papel td {
+    padding: 5pt 8pt 5pt 0;
+    border-bottom: 0.75pt solid #c3ccd8;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  #papel tr {
+    break-inside: avoid;
+  }
+  #papel p.i {
+    margin: -8pt 0 14pt;
+  }
   #papel .fotos {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

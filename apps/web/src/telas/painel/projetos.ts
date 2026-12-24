@@ -1,7 +1,7 @@
 import { colunas, numero, tabela, tendencia } from "../../componentes/graficos.ts";
 import { seloZona } from "../../componentes/previsao.ts";
 import { atrasada } from "../../consultas/agenda.ts";
-import { evolucaoProjeto, textoOrigens } from "../../consultas/evolucao.ts";
+import { escopoEm, evolucaoProjeto, textoOrigens } from "../../consultas/evolucao.ts";
 import { preverProjeto, textoPrevisao } from "../../consultas/previsao.ts";
 import { abertas, backlogDe, metaDe } from "../../consultas/sprints.ts";
 import { banco } from "../../dados.ts";
@@ -67,7 +67,10 @@ function umProjeto(p: Projeto) {
     ts = banco.todos("tarefa").filter((t) => t.projeto === p.id && t.estado !== 2),
     meta = metaDe(l.at(-1)?.s);
   let soma = 0;
-  const acumulado = l.map((x) => ({ nome: x.s.nome, valor: (soma += x.feitos) }));
+  const escopo = escopoEm(p, l),
+    acumulado = l.map((x, i) => ({ nome: x.s.nome, valor: (soma += x.feitos), outra: escopo[i]! })),
+    cresceu = (escopo.at(-1) || 0) - (escopo[0] || 0),
+    andou = soma - (l[0]?.feitos || 0);
   return h(
     "section.nivel",
     h(
@@ -95,10 +98,14 @@ function umProjeto(p: Projeto) {
       "div.graficos",
       tendencia(
         "Avanço do projeto",
-        "Cards prontos somados a cada sprint",
+        cresceu > 0 && l.length > 1
+          ? `Desde ${l[0]!.s.nome}, o escopo cresceu ${conta(cresceu, "card", "cards")} e ${andou === 1 ? "1 ficou pronto" : andou + " ficaram prontos"}`
+          : "O escopo não mudou desde a primeira sprint mostrada",
         acumulado,
         String,
-        v.total ? { valor: v.total, nome: junta("Total previsto", v.total) } : null,
+        Number(p.escopo) > 0 ? { valor: v.total, nome: junta("Total previsto", v.total) } : null,
+        0,
+        ["Cards prontos", "Total de cards"],
       ),
       colunas(
         "Entregas por sprint",

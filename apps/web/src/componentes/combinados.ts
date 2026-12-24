@@ -1,4 +1,5 @@
 import { combinadosDe, vencido } from "../consultas/evolucao.ts";
+import { doCombinado } from "../consultas/retorno.ts";
 import { banco } from "../dados.ts";
 import { avisar, confirmar } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
@@ -11,10 +12,14 @@ export function resolver(c: Combinado, estado: number) {
   const antes = { id: c.id, estado: c.estado, fim: c.fim };
   banco.gravar("combinado", { id: c.id, estado, fim: estado ? Date.now() : 0 });
   desenhar();
-  avisar(["Combinado reaberto", "Combinado cumprido", "Marcado como não cumprido"][estado]!, "Desfazer", () => {
-    banco.gravar("combinado", antes);
-    desenhar();
-  });
+  avisar(
+    junta(["Combinado reaberto", "Cumprido", "Não cumprido"][estado], estado && doCombinado(c)),
+    "Desfazer",
+    () => {
+      banco.gravar("combinado", antes);
+      desenhar();
+    },
+  );
 }
 
 const linha = (c: Combinado) =>
