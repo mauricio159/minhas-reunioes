@@ -22,6 +22,10 @@ export const pedeAtencao = (c: Pick<Combinado, "estado" | "prazo">, fimDeHoje: I
 /** O objetivo foi alcançado? */
 export const ALCANCE: Record<number, string> = { 1: "Alcançado", 2: "Em parte", 3: "Não alcançado" };
 
+/** A resposta que os cards já sugerem para "o objetivo foi alcançado?". A pessoa pode trocar. */
+export const alcanceProvavel = (prontos: number, total: number): number =>
+  prontos >= total ? 1 : prontos * 2 >= total ? 2 : 3;
+
 /** Falta fazer a retrospectiva: sprint encerrada há até duas semanas, sem nada escrito. */
 export const semRetro = (s: Pick<Sprint, "encerrada" | "retro">, agora: Instante) =>
   s.encerrada > 0 && agora - s.encerrada < 14 * 86400000 && !s.retro;

@@ -53,6 +53,7 @@ export const FRASES: [string, string][] = [
   ["Card de crédito vencido", "tarefa|Card de crédito vencido|||||"],
   ["Card filtro por data", "card|Filtro por data|||||"],
   ["Combinei com @Carla revisar os testes sexta", "combinado|Revisar os testes|2026-12-25T18:00||Carla Dias||"],
+  ["Combinado: avaliar o PR em 24h @Bruno hoje", "combinado|Avaliar o PR em 24h|2026-12-24T18:00||Bruno Lima||"],
   ["Combinado com o fornecedor", "tarefa|Combinado com o fornecedor|||||"],
 ];
 
@@ -81,6 +82,12 @@ describe("foco", () => {
     assert.equal(R.nasceu(c("a", "TODO")), 50);
     assert.equal(R.nasceu(c("a", "TODO"), 30), 30);
     assert.equal(R.nasceu({ ...c("a", "DOING"), inicio: 20 }, 30), 20);
+  });
+  test("os cards prontos sugerem se o objetivo foi alcançado", () => {
+    assert.deepEqual(
+      [R.alcanceProvavel(7, 7), R.alcanceProvavel(4, 7), R.alcanceProvavel(2, 7), R.alcanceProvavel(0, 0)],
+      [1, 2, 3, 1],
+    );
   });
   test("combinado de hoje e vencido pedem atenção", () => {
     assert.equal(R.pedeAtencao({ estado: 0, prazo: 10 }, 20), true);

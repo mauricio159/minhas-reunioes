@@ -146,6 +146,8 @@ export function painelSprint() {
     juntas = s.encerrada
       ? []
       : cs.filter((x) => !x.encerrada && x.id !== s.id && x.inicio <= s.fim && x.fim >= s.inicio);
+  // O que não ficou pronto foi para outra sprint, mas fazia parte desta.
+  const previstos = n.cs.length + (s.encerrada ? s.levou || 0 : 0);
   return [
     h(
       "div.nivel-topo",
@@ -218,8 +220,10 @@ export function painelSprint() {
       "div.numeros",
       tile(
         "Cards prontos",
-        n.prontos.length + " de " + n.cs.length,
-        `${n.cs.length ? Math.round((n.prontos.length / n.cs.length) * 100) : 0}% feito em ${Math.round(n.passou * 100)}% do tempo`,
+        n.prontos.length + " de " + previstos,
+        s.encerrada && s.levou
+          ? conta(s.levou, "seguiu para depois", "seguiram para depois")
+          : `${previstos ? Math.round((n.prontos.length / previstos) * 100) : 0}% feito em ${Math.round(n.passou * 100)}% do tempo`,
       ),
       tile(
         "Capacidade",

@@ -9,7 +9,7 @@ No ar: https://mauricio159.github.io/minhas-reunioes/
 ```
 apps/web/              o site
   src/nucleo/          elementos da página, datas, avisos, navegação e tema
-  src/consultas/       perguntas aos dados: sprint atual, previsão, gargalos
+  src/consultas/       perguntas aos dados: sprint atual, previsão, gargalos, o que pede atenção
   src/componentes/     peças usadas em várias telas
   src/telas/           uma tela por arquivo
   estilos/             um arquivo por assunto
@@ -19,6 +19,8 @@ packages/dados/        banco em memória, sincronização e armazém
 publicado/             site montado; gerado, não editar
 index.html             idem
 ```
+
+A frase que registra tudo é lida em `packages/regras/src/captura.ts`. As mesmas frases são conferidas aqui e no app.
 
 Quem depende de quem: `telas → componentes → consultas → dados → regras`. As regras não conhecem ninguém, e por isso são fáceis de testar.
 

@@ -2,7 +2,7 @@ import * as Regras from "@sprintos/regras";
 import { atrasada, atraso, tarefas } from "./agenda.ts";
 import { vencido } from "./evolucao.ts";
 import { pessoaDo } from "./pessoas.ts";
-import { abertas, cardsDe, nomeMembro, nomeSprint } from "./sprints.ts";
+import { abertas, cardsDe, nomeMembro, nomeSprint, projetoDa } from "./sprints.ts";
 import { banco } from "../dados.ts";
 import { DIA, conta, curto, junta, zero } from "../nucleo/texto.ts";
 import type { Card, Combinado, Sprint, Tarefa } from "@sprintos/regras";
@@ -67,8 +67,8 @@ export function pendencias(): Pendencia[] {
     if (Regras.semRetro(s, agora) && banco.um("equipe", s.equipe))
       l.push({
         tipo: "retro",
-        titulo: "Retrospectiva de " + nomeSprint(s),
-        motivo: "encerrada em " + curto(s.encerrada),
+        titulo: "Retrospectiva de " + s.nome,
+        motivo: junta(projetoDa(s)?.nome, "encerrada em " + curto(s.encerrada)),
         sprint: s,
       });
   return l;

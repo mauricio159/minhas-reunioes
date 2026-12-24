@@ -183,7 +183,9 @@ export function capturar(
     mi = Number(x[3] || x[4] || 0);
     const fim = Number(x[5]) * 60 + Number(x[6] || x[7] || 0) - hr * 60 - mi;
     if (fim > 0) c.minutos = fim;
-  } else if ((x = achar(/(^|\s)(?:ate as |as |ate |a )?(\d{1,2})(?:h(\d{2})?|:(\d{2}))(?=\s|$|[,.])/))) {
+  } else if (
+    (x = achar(/(?<!\bem)(^|\s)(?:ate as |as |ate |a )?([01]?\d|2[0-3])(?:h(\d{2})?|:(\d{2}))(?=\s|$|[,.])/))
+  ) {
     hr = Number(x[2]);
     mi = Number(x[3] || x[4] || 0);
   } else if ((x = achar(/(^|\s)as (\d{1,2})(?=\s|$|[,.])/))) hr = Number(x[2]);

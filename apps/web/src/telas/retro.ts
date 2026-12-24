@@ -2,7 +2,7 @@ import * as Regras from "@sprintos/regras";
 import { linhaTarefa } from "../componentes/linhas.ts";
 import { gargalos } from "../consultas/gargalos.ts";
 import { pessoas } from "../consultas/pessoas.ts";
-import { numeros, sprintsDe } from "../consultas/sprints.ts";
+import { cardsDe, numeros, sprintsDe } from "../consultas/sprints.ts";
 import { banco } from "../dados.ts";
 import { avisar, dialogo } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
@@ -24,6 +24,8 @@ export function editarRetro(s: Sprint) {
     antes = sprintsDe(eq)
       .filter((x) => x.encerrada && x.inicio < s.inicio)
       .at(-1),
+    prontos = cardsDe(s.id).filter((c) => c.status === "DONE").length,
+    provavel = r?.alcance || Regras.alcanceProvavel(prontos, cardsDe(s.id).length + (s.levou || 0)),
     dicas = gargalos(numeros(s, eq), eq, antes).dicas;
   dialogo(
     "Retrospectiva de " + s.nome,
@@ -37,13 +39,11 @@ export function editarRetro(s: Sprint) {
             "select",
             { name: "alcance" },
             Object.entries(Regras.ALCANCE).map(([v, n]) =>
-              h("option", { value: v, selected: Number(v) === (r?.alcance || 1) }, n),
+              h("option", { value: v, selected: Number(v) === provavel }, n),
             ),
           ),
         ),
       ],
-      h("label", "O que funcionou", h("textarea", { name: "bem", rows: 2, value: r?.bem || "" })),
-      h("label", "O que mudar", h("textarea", { name: "mudar", rows: 2, value: r?.mudar || "" })),
       dicas.length > 0 &&
         h(
           "fieldset",
@@ -57,6 +57,8 @@ export function editarRetro(s: Sprint) {
           ),
           h("small.suave", "O que você marcar vira ação."),
         ),
+      h("label", "O que funcionou", h("textarea", { name: "bem", rows: 2, value: r?.bem || "" })),
+      h("label", "O que mudar", h("textarea", { name: "mudar", rows: 2, value: r?.mudar || "" })),
       h(
         "label",
         "Outras ações, uma por linha",
