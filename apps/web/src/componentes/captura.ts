@@ -7,7 +7,7 @@ import { avisar } from "../nucleo/avisos.ts";
 import { $, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
 import { desenhar, escolher, ir } from "../nucleo/navegacao.ts";
-import { conta, curto, junta, diaHora, diaMais, nomeDia } from "../nucleo/texto.ts";
+import { conta, curto, junta, diaHora, diaMais, nomeDia, hs } from "../nucleo/texto.ts";
 import { abrirCard, gravarCard, gravarNoBacklog } from "../telas/card.ts";
 import { contato } from "../telas/tarefas.ts";
 import type { Captura, Sprint, TipoCaptura } from "@sprintos/regras";
@@ -124,6 +124,7 @@ export function captura(x: Contexto = {}, depois?: () => void) {
               !!c.projeto,
             ),
           ]),
+      ...(c.minutos > 0 ? [h("span.selo", hs(c.minutos / 60))] : []),
     );
   };
   campo.addEventListener("input", pintar);
