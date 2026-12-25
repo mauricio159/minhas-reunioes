@@ -7,7 +7,7 @@ import { avisar } from "../nucleo/avisos.ts";
 import { $, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
 import { desenhar, escolher, ir } from "../nucleo/navegacao.ts";
-import { DIA, conta, curto, diaHora, junta, nomeDia, zero } from "../nucleo/texto.ts";
+import { conta, curto, junta, diaHora, diaMais, nomeDia } from "../nucleo/texto.ts";
 import { abrirCard, gravarCard, gravarNoBacklog } from "../telas/card.ts";
 import { contato } from "../telas/tarefas.ts";
 import type { Captura, Sprint, TipoCaptura } from "@sprintos/regras";
@@ -88,7 +88,7 @@ export function captura(x: Contexto = {}, depois?: () => void) {
     const c = ler();
     entendido.hidden = !campo.value.trim();
     if (entendido.hidden) return;
-    const dia = (n: number) => zero(Date.now() + n * DIA + 7200000).getTime() + 18 * 3600000,
+    const dia = (n: number) => diaMais(Date.now(), n) + 18 * 3600000,
       ate = 5 - new Date().getDay(),
       sexta = dia(ate > 0 ? ate : ate + 7);
     const quando: [string, string][] = [

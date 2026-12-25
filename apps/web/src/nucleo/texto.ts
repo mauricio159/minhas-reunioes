@@ -17,6 +17,13 @@ export const zero = (ms: number | Date) => {
   return d;
 };
 
+/** Meia-noite de `n` dias depois. Conta no calendário: somar 24 horas erra perto da meia-noite e no horário de verão. */
+export const diaMais = (ms: number, n: number) => {
+  const d = zero(ms);
+  d.setDate(d.getDate() + n);
+  return d.getTime();
+};
+
 export const dias = (a: number | Date, b: number | Date) => Math.round((zero(b).getTime() - zero(a).getTime()) / DIA);
 
 export const fmt = (ms: number, o: Intl.DateTimeFormatOptions) =>

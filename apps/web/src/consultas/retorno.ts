@@ -6,7 +6,7 @@ import { pessoaDo } from "./pessoas.ts";
 import { historicoDa } from "./previsao.ts";
 import { cardsDe, membroPorNome, metaDe, nomeMembro, numeros } from "./sprints.ts";
 import { banco } from "../dados.ts";
-import { DIA, conta, hs, junta, nomeDia, nt, zero } from "../nucleo/texto.ts";
+import { conta, hs, junta, nt, zero, diaMais, nomeDia } from "../nucleo/texto.ts";
 import type { Card, Combinado, Sprint, Tarefa } from "@sprintos/regras";
 
 /* O que a pessoa fica sabendo logo depois de cada ação. As mesmas frases do app (consultas/Retorno.kt). */
@@ -37,7 +37,7 @@ export function daTarefa(t: Tarefa) {
   }
   if (!t.prazo) return "Sem prazo: não aparece em nenhum dia";
   const de = zero(t.prazo).getTime(),
-    ate = zero(de + DIA + 7200000).getTime(),
+    ate = diaMais(de, 1),
     rs = banco.todos("reuniao").filter((r) => r.inicio >= de && r.inicio < ate).length,
     ts = tarefas((x) => x.estado === 0 && x.prazo >= de && x.prazo < ate).length;
   return `${nomeDia(t.prazo)} com ${junta(rs > 0 && conta(rs, "reunião", "reuniões"), conta(ts, "tarefa", "tarefas"))}`;

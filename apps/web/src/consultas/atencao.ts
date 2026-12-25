@@ -4,7 +4,7 @@ import { vencido } from "./evolucao.ts";
 import { pessoaDo } from "./pessoas.ts";
 import { abertas, cardsDe, nomeMembro, nomeSprint, projetoDa } from "./sprints.ts";
 import { banco } from "../dados.ts";
-import { DIA, conta, curto, junta, zero } from "../nucleo/texto.ts";
+import { conta, curto, junta, diaMais } from "../nucleo/texto.ts";
 import type { Card, Combinado, Sprint, Tarefa } from "@sprintos/regras";
 
 /** Uma situação que pede uma decisão agora. A mesma lista e a mesma ordem do app (consultas/Atencao.kt). */
@@ -15,7 +15,7 @@ export type Pendencia =
   | { tipo: "excesso"; titulo: string; motivo: string; sprint: Sprint; dev: string }
   | { tipo: "sprint" | "retro"; titulo: string; motivo: string; sprint: Sprint };
 
-export const fimDeHoje = () => zero(Date.now() + DIA + 7200000).getTime();
+export const fimDeHoje = () => diaMais(Date.now(), 1);
 
 export function pendencias(): Pendencia[] {
   const agora = Date.now(),

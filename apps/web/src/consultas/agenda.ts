@@ -1,7 +1,7 @@
 import * as Regras from "@sprintos/regras";
 import { abertas } from "./sprints.ts";
 import { banco } from "../dados.ts";
-import { DIA, conta, dias, zero } from "../nucleo/texto.ts";
+import { conta, dias, diaMais } from "../nucleo/texto.ts";
 import type { Nota, Reuniao, Tarefa } from "@sprintos/regras";
 import type { NomePeriodo } from "../nucleo/estado.ts";
 
@@ -47,7 +47,7 @@ export const PERIODOS: [NomePeriodo, string][] = [
 
 /** Início e fim do período. Os mesmos do celular e do widget. */
 export function intervalo(p: NomePeriodo): [number, number] {
-  const d = (n: number) => zero(Date.now() + n * DIA + (n ? 7200000 : 0)).getTime();
+  const d = (n: number) => diaMais(Date.now(), n);
   if (p === "sprint") {
     const f = abertas()
       .map((s) => s.fim)

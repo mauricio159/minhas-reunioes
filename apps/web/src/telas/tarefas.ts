@@ -12,7 +12,7 @@ import { avisar, dialogo } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
 import { desenhar, escolher } from "../nucleo/navegacao.ts";
-import { DIA, deCampo, junta, longo, paraCampo, zero } from "../nucleo/texto.ts";
+import { DIA, junta, longo, deCampo, diaMais, paraCampo } from "../nucleo/texto.ts";
 import type { Tarefa } from "@sprintos/regras";
 import type { Mudanca } from "@sprintos/dados";
 import type { Formulario } from "../nucleo/avisos.ts";
@@ -56,7 +56,7 @@ export function adiar(t: Tarefa) {
 }
 
 export function novaTarefa(base: Mudanca<"tarefa"> = {}) {
-  const amanha = zero(Date.now() + DIA).getTime() + 9 * 3600000;
+  const amanha = diaMais(Date.now(), 1) + 9 * 3600000;
   dialogo(
     "Nova tarefa",
     camposTarefa({ titulo: base.titulo || "", responsavel: "", prazo: amanha, aviso: 60, projeto: null, ...base }),

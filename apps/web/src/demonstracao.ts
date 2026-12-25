@@ -2,14 +2,14 @@ import * as Regras from "@sprintos/regras";
 import { banco, nuvem } from "./dados.ts";
 import { ui } from "./nucleo/estado.ts";
 import { desenhar } from "./nucleo/navegacao.ts";
-import { DIA, zero } from "./nucleo/texto.ts";
+import { diaMais } from "./nucleo/texto.ts";
 
 import { gravarCard, gravarNoBacklog } from "./telas/card.ts";
 import type { Papel, Participante, Tipo } from "@sprintos/regras";
 import type { Mudanca } from "@sprintos/dados";
 
 /** n dias a partir de hoje, na hora dada. */
-const d = (n: number, hr: number, m = 0) => zero(Date.now() + n * DIA).getTime() + hr * 3600000 + m * 60000;
+const d = (n: number, hr: number, m = 0) => diaMais(Date.now(), n) + hr * 3600000 + m * 60000;
 const g = <T extends Tipo>(t: T, x: Mudanca<T>) => banco.gravar(t, x).id;
 const gente = (...n: string[]): Participante[] => n.map((x, i) => ({ n: x, e: "", r: 1, o: i === 0 }));
 
