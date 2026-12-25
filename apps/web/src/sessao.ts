@@ -12,9 +12,16 @@ let relogio: ReturnType<typeof setInterval> | undefined;
 /** Chegou coisa nova enquanto a pessoa digitava: redesenha quando ela terminar. */
 let atrasado = false;
 
+/** O campo de registrar fica com o cursor depois de salvar: vazio, não segura a atualização da tela. */
+const campoVazio = () => {
+  const c = document.activeElement;
+  return c instanceof HTMLInputElement && c.name === "captura" && !c.value && c.closest("main") !== null;
+};
+
 /** Não redesenha por cima de quem está digitando ou com uma janela aberta. */
 const digitando = () =>
-  $("dialog[open]") !== null || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
+  $("dialog[open]") !== null ||
+  (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") && !campoVazio());
 
 const temAlgoASalvar = () => banco.sujo && !nuvem.demo;
 
@@ -64,7 +71,11 @@ export function vigiar() {
     if (s) s.textContent = situacao();
     if (!chegou && !nuvem.erro && !nuvem.precisa && !$(".faixa")) return;
     if (digitando()) atrasado = true;
-    else if (s) desenhar();
+    else if (s) {
+      const volta = campoVazio();
+      desenhar();
+      if (volta) $<HTMLInputElement>("main input[name=captura]")?.focus({ preventScroll: true });
+    }
   };
   document.addEventListener("focusout", () =>
     setTimeout(() => {
