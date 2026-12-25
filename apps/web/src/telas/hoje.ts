@@ -100,7 +100,7 @@ export function telaHoje() {
                       "small",
                       junta(
                         "Entrega " + curto(p.prazo),
-                        x.total > 0 && x.feitos + " de " + conta(x.total, "card", "cards"),
+                        x.criados > 0 && x.feitos + " de " + conta(x.criados, "card", "cards"),
                         x.vazia ? x.motivos[0] : textoPrevisao(x),
                       ),
                     ),

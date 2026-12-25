@@ -222,12 +222,19 @@ export function preverProjeto(p: Projeto) {
     falta: abertos,
     feitos,
     total,
+    criados: cs.length,
     porEscrever: total - cs.length,
     motivos,
     prazo,
     n,
   };
 }
+
+/** "Previsto: 12, faltam escrever 9"; vazio quando tudo já virou card. */
+export const faltaEscrever = (v: { total: number; porEscrever: number }) =>
+  v.porEscrever > 0
+    ? `Previsto: ${v.total}, ${v.porEscrever === 1 ? "falta escrever 1" : "faltam escrever " + v.porEscrever}`
+    : "";
 
 /** Quantos cards cabem entre duas datas, pelo que a equipe já entregou. */
 export function cabem(

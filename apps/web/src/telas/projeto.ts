@@ -4,7 +4,7 @@ import { abrirCaptura } from "../componentes/captura.ts";
 import { painel } from "../componentes/detalhe.ts";
 import { blocoPrevisao, resumoSprint } from "../componentes/previsao.ts";
 import { atrasada } from "../consultas/agenda.ts";
-import { preverProjeto } from "../consultas/previsao.ts";
+import { faltaEscrever, preverProjeto } from "../consultas/previsao.ts";
 import { ligarAoProjeto } from "../consultas/projetos.ts";
 import { banco } from "../dados.ts";
 import { avisar, confirmar, dialogo } from "../nucleo/avisos.ts";
@@ -140,10 +140,13 @@ export function telaProjeto(p: Projeto) {
         pv,
         p.prazo ? "Entrega combinada para " + curto(p.prazo) : "Defina a entrega para ver se está seguro",
         !pv.vazia &&
-          `${pv.feitos} de ${conta(pv.total, "card pronto", "cards prontos")}${pv.porEscrever ? ` · ${pv.porEscrever} ainda sem card` : ""}`,
+          junta(
+            pv.criados ? `${pv.feitos} de ${conta(pv.criados, "card pronto", "cards prontos")}` : "Nenhum card ainda",
+            faltaEscrever(pv),
+          ),
         pv.n
           ? "Pela média de " + conta(pv.n, "sprint encerrada", "sprints encerradas")
-          : "Ainda sem sprint encerrada: usa a meta de horas",
+          : "Ainda sem horas medidas em sprint encerrada: usa a meta",
         "Andamento",
       ),
     safe &&

@@ -2,7 +2,7 @@ import { colunas, numero, tabela, tendencia } from "../../componentes/graficos.t
 import { seloZona } from "../../componentes/previsao.ts";
 import { atrasada } from "../../consultas/agenda.ts";
 import { escopoEm, evolucaoProjeto, textoOrigens } from "../../consultas/evolucao.ts";
-import { preverProjeto, textoPrevisao } from "../../consultas/previsao.ts";
+import { faltaEscrever, preverProjeto, textoPrevisao } from "../../consultas/previsao.ts";
 import { abertas, backlogDe, metaDe } from "../../consultas/sprints.ts";
 import { banco } from "../../dados.ts";
 import { bt, h } from "../../nucleo/dom.ts";
@@ -49,7 +49,7 @@ export function painelProjetos(): Filho[] {
             x.nome,
             x.fim ? "Concluído" : seloZona(v) || "Sem dados",
             x.fim ? "" : textoPrevisao(v),
-            v.total ? `${v.feitos} de ${v.total}` : "Nenhum",
+            v.criados ? `${v.feitos} de ${v.criados}` : "Nenhum",
             equipesNo(x).join(", ") || "Nenhuma sprint aberta",
             x.prazo ? curto(x.prazo) : "Sem prazo",
           ],
@@ -87,8 +87,9 @@ function umProjeto(p: Projeto) {
       "div.numeros",
       numero(
         "Cards prontos",
-        `${v.feitos} de ${v.total}`,
-        v.total ? Math.round((v.feitos / v.total) * 100) + "% do previsto" : "nenhum card ainda",
+        `${v.feitos} de ${v.criados}`,
+        faltaEscrever(v) ||
+          (v.criados ? Math.round((v.feitos / v.criados) * 100) + "% dos cards" : "nenhum card ainda"),
       ),
       numero("No backlog", String(backlogDe(p.id).length), "planejados, fora das sprints"),
       numero("Tarefas fora do plano", String(ts.length), textoOrigens(ts) || "nenhuma", ts.some(atrasada)),

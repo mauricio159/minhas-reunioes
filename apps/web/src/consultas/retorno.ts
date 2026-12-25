@@ -49,6 +49,16 @@ export function doDia() {
   return n ? conta(n, "tarefa ainda para hoje", "tarefas ainda para hoje") : "Nada mais para hoje";
 }
 
+/** O efeito de bloquear, desbloquear ou registrar um bug, comparado com o card de antes. */
+export function daParada(c: Card, antes: Card) {
+  const bugs = c.retrabalhos?.length || 0;
+  if (bugs > (antes.retrabalhos?.length || 0))
+    return junta("Voltou para Fazendo", bugs === 1 ? "primeiro bug deste card" : bugs + " bugs neste card");
+  if (!Regras.bloqueado(c)) return junta("Desbloqueado", doCard(c));
+  const n = cardsDe(c.sprint!).filter((x) => x.status !== "DONE" && Regras.bloqueado(x)).length;
+  return junta("Bloqueado", conta(n, "card parado", "cards parados") + " na sprint");
+}
+
 /** O efeito de mudar a etapa do card. */
 export function doCard(c: Card) {
   const s = banco.um("sprint", c.sprint),

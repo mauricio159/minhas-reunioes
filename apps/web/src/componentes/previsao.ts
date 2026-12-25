@@ -92,6 +92,8 @@ export function resumoSprint(s: Sprint, curta?: boolean) {
   const eq = banco.um("equipe", s.equipe);
   if (!eq) return null;
   const n = numeros(s, eq),
+    // Na encerrada, conta também o que passou para outra sprint.
+    levou = s.encerrada ? s.levou || 0 : 0,
     p = !s.encerrada && prever(s, eq, n);
   return h(
     "button.cartao.sprint",
@@ -101,7 +103,8 @@ export function resumoSprint(s: Sprint, curta?: boolean) {
       "small",
       junta(
         s.encerrada ? "Encerrada" : conta(n.faltam, "dia útil restante", "dias úteis restantes"),
-        n.prontos.length + " de " + conta(n.cs.length, "card pronto", "cards prontos"),
+        n.prontos.length + " de " + conta(n.cs.length + levou, "card pronto", "cards prontos"),
+        levou > 0 && conta(levou, "seguiu para depois", "seguiram para depois"),
         n.travados.length > 0 && conta(n.travados.length, "bloqueado", "bloqueados"),
       ),
     ),

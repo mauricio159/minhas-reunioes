@@ -1,5 +1,5 @@
 import * as Regras from "@sprintos/regras";
-import { daSprint, doCard } from "../consultas/retorno.ts";
+import { daParada, daSprint, doCard } from "../consultas/retorno.ts";
 import { ESTADOS, abertas, membros, metaDe, nomeSprint } from "../consultas/sprints.ts";
 import { featuresDoCard } from "../consultas/safe.ts";
 import { naEquipe } from "../consultas/pessoas.ts";
@@ -109,6 +109,17 @@ export function mudarStatus(c: Card, st: Status, depois: () => void = desenhar) 
   aplicar(Regras.mover(c, st));
 }
 
+/** Bloqueio, desbloqueio e bug: grava, conta o efeito e deixa desfazer. */
+function comRetorno(c: Card, muda: Mudanca<"card">, depois: () => void) {
+  const antes = { ...c };
+  banco.gravar("card", muda);
+  depois();
+  avisar(daParada(banco.um("card", c.id)!, antes), "Desfazer", () => {
+    banco.gravar("card", antes);
+    depois();
+  });
+}
+
 export function registrarBug(c: Card, depois: () => void, semBug?: () => void) {
   dialogo(
     "Reabrir o card",
@@ -117,8 +128,7 @@ export function registrarBug(c: Card, depois: () => void, semBug?: () => void) {
     (d) => {
       const m = d.get("m").trim();
       if (!m) return false;
-      banco.gravar("card", { ...Regras.bug(c, m), logs: [...(c.logs || []), { q: Date.now(), t: "Bug: " + m }] });
-      depois();
+      comRetorno(c, { ...Regras.bug(c, m), logs: [...(c.logs || []), { q: Date.now(), t: "Bug: " + m }] }, depois);
     },
     semBug &&
       ((fechar) =>
@@ -137,12 +147,15 @@ export function bloquear(c: Card, depois: () => void) {
     (d) => {
       const m = d.get("m").trim();
       if (!m) return false;
-      banco.gravar("card", {
-        id: c.id,
-        bloqueios: [...(c.bloqueios || []), { i: Date.now(), f: 0, m }],
-        logs: [...(c.logs || []), { q: Date.now(), t: "Bloqueado: " + m }],
-      });
-      depois();
+      comRetorno(
+        c,
+        {
+          id: c.id,
+          bloqueios: [...(c.bloqueios || []), { i: Date.now(), f: 0, m }],
+          logs: [...(c.logs || []), { q: Date.now(), t: "Bloqueado: " + m }],
+        },
+        depois,
+      );
     },
   );
 }
@@ -276,7 +289,8 @@ export function abrirCard(id: string) {
           tr
             ? bt(
                 "Desbloquear",
-                () => salvar({ bloqueios: c.bloqueios.map((b) => (b.f ? b : { ...b, f: Date.now() })) }),
+                () =>
+                  comRetorno(c, { id, bloqueios: c.bloqueios.map((b) => (b.f ? b : { ...b, f: Date.now() })) }, pintar),
                 "azul",
               )
             : c.sprint && c.status !== "DONE" && bt("Bloquear", () => bloquear(c, pintar), "alerta"),

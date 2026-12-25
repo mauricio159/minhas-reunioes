@@ -214,7 +214,7 @@ export function painelSprint() {
           ? `No início: ${hs(s.ref.livre)} livres, seguro até ${s.ref.seguro}`
           : pv.hist.n
             ? "Pela média de " + conta(pv.hist.n, "sprint encerrada", "sprints encerradas")
-            : "Ainda sem sprint encerrada: usa a meta de horas",
+            : "Ainda sem horas medidas em sprint encerrada: usa a meta",
       ),
     h(
       "div.numeros",
