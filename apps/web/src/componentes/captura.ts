@@ -61,7 +61,7 @@ export function captura(x: Contexto = {}, depois?: () => void) {
       Date.now(),
       gente,
       projetos.map((p) => p.nome),
-      x.tipo,
+      mao.tipo || x.tipo,
     );
     return {
       ...c,
@@ -134,7 +134,10 @@ export function captura(x: Contexto = {}, depois?: () => void) {
     const m = pessoas().find((p) => p.nome === c.nome),
       projeto = c.projeto || null;
     if (c.tipo === "reuniao" && !c.quando) return avisar('Diga quando é a reunião, como "amanhã 15h"');
-    if (c.tipo === "combinado" && !m) return avisar("Com quem ficou combinado? Escolha a pessoa ou escreva @nome");
+    if (c.tipo === "combinado" && !m) {
+      entendido.querySelector<HTMLSelectElement>("select[aria-label=Quem]")?.focus();
+      return avisar("Com quem ficou combinado? Escolha a pessoa");
+    }
     let dito = "",
       acao = "Abrir",
       abrir = () => {};

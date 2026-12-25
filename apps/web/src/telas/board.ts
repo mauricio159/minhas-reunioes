@@ -2,6 +2,7 @@ import * as Regras from "@sprintos/regras";
 import { selo, topo } from "../componentes/basicos.ts";
 import { captura } from "../componentes/captura.ts";
 import { seloZona } from "../componentes/previsao.ts";
+import { passou } from "../consultas/evolucao.ts";
 import { prever, textoPrevisao } from "../consultas/previsao.ts";
 import {
   ESTADOS,
@@ -109,7 +110,7 @@ export function cardBoard(c: Card, n: Numeros, eq: Equipe) {
   const t = n.t(c),
     tr = Regras.bloqueado(c),
     nota = Regras.notaCard(c, eq, n.meta),
-    venceu = c.prazo > 0 && c.prazo < Date.now() && c.status !== "DONE";
+    venceu = passou(c.prazo) && c.status !== "DONE";
   const b = h(
     "button.card" + (tr ? ".travado" : ""),
     { type: "button", draggable: "true", onclick: () => abrirCard(c.id) },

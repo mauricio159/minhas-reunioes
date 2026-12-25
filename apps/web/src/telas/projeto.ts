@@ -139,7 +139,8 @@ export function telaProjeto(p: Projeto) {
       blocoPrevisao(
         pv,
         p.prazo ? "Entrega combinada para " + curto(p.prazo) : "Defina a entrega para ver se está seguro",
-        !pv.vazia && `${pv.feitos} de ${conta(pv.total, "card pronto", "cards prontos")}`,
+        !pv.vazia &&
+          `${pv.feitos} de ${conta(pv.total, "card pronto", "cards prontos")}${pv.porEscrever ? ` · ${pv.porEscrever} ainda sem card` : ""}`,
         pv.n
           ? "Pela média de " + conta(pv.n, "sprint encerrada", "sprints encerradas")
           : "Ainda sem sprint encerrada: usa a meta de horas",

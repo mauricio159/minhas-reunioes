@@ -213,7 +213,20 @@ export function preverProjeto(p: Projeto) {
       : prazo
         ? Regras.zona(melhor, provavel, prazo, hoje, abertos, travados + esperas)
         : "";
-  return { z, melhor, provavel, vazia, abertos, falta: abertos, feitos, total, motivos, prazo, n };
+  return {
+    z,
+    melhor,
+    provavel,
+    vazia,
+    abertos,
+    falta: abertos,
+    feitos,
+    total,
+    porEscrever: total - cs.length,
+    motivos,
+    prazo,
+    n,
+  };
 }
 
 /** Quantos cards cabem entre duas datas, pelo que a equipe já entregou. */

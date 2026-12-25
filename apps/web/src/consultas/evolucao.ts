@@ -1,3 +1,4 @@
+import { zero } from "../nucleo/texto.ts";
 import * as Regras from "@sprintos/regras";
 import { atrasada, notas, tarefas } from "./agenda.ts";
 import {
@@ -182,7 +183,9 @@ export const combinadosDe = (p: Pessoa): Combinado[] => {
     .sort((a, b) => (a.prazo || Infinity) - (b.prazo || Infinity) || a.criado - b.criado);
 };
 
-export const vencido = (c: Combinado) => !c.estado && c.prazo > 0 && c.prazo < Date.now();
+/** O prazo de card e combinado é o dia: só passa quando o dia acaba. */
+export const passou = (prazo: number) => prazo > 0 && prazo < zero(Date.now()).getTime();
+export const vencido = (c: Combinado) => !c.estado && passou(c.prazo);
 
 export const tarefasDe = (p: Pessoa) =>
   tarefas((t) => t.responsavel && Regras.pessoa({ n: t.responsavel, e: t.contato }, p.lugares));

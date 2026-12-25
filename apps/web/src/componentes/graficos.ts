@@ -12,12 +12,19 @@ export interface Barra {
   outra?: number;
 }
 
-const figura = (titulo: string, info: string, dados: Barra[], corpo: () => HTMLElement, legenda?: [string, string]) =>
+const figura = (
+  titulo: string,
+  info: string,
+  dados: Barra[],
+  corpo: () => HTMLElement,
+  legenda?: [string, string],
+  comLegenda = true,
+) =>
   h(
     "figure.grafico",
     h("figcaption", h("b", titulo), info && h("small", info)),
-    legenda && h("div.legenda", h("span.um", legenda[0]), h("span.dois", legenda[1])),
-    dados.some((d) => d.valor != null) ? corpo() : h("p.suave", "Aparece depois da primeira sprint com cards prontos."),
+    legenda && comLegenda && h("div.legenda", h("span.um", legenda[0]), h("span.dois", legenda[1])),
+    dados.some((d) => d.valor != null) ? corpo() : h("p.suave", "Aparece quando houver card pronto com horas medidas."),
   );
 
 /** Uma coluna por sprint, da mais antiga para a mais nova. Com `legenda`, a coluna soma duas partes. */
@@ -85,6 +92,16 @@ export function tendencia(
     info,
     dados,
     () => {
+      // Um ponto só não é evolução: o número diz mais que o gráfico.
+      if (dados.length === 1)
+        return h(
+          "div",
+          h("b.unico", texto(v[0]!)),
+          h(
+            "p.suave",
+            `${legenda ? legenda[0] + " em" : "Em"} ${dados[0]!.nome}. A linha aparece a partir da segunda sprint.`,
+          ),
+        );
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", "0 0 100 100");
       svg.setAttribute("preserveAspectRatio", "none");
@@ -137,6 +154,7 @@ export function tendencia(
       );
     },
     legenda,
+    dados.length > 1,
   );
 }
 

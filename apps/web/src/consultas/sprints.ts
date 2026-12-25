@@ -25,7 +25,12 @@ export const porNome = (a: { nome: string }, b: { nome: string }) => a.nome.loca
 
 export const equipes = () => banco.todos("equipe").sort(porNome);
 
-export const equipe = () => banco.um("equipe", ui.equipeId) || equipes()[0] || null;
+/** A equipe escolhida; sem escolha, a primeira que tem sprint em andamento. */
+export const equipe = () =>
+  banco.um("equipe", ui.equipeId) ||
+  equipes().find((e) => abertas().some((s) => s.equipe === e.id)) ||
+  equipes()[0] ||
+  null;
 
 export const membros = (eq: Equipe | null) =>
   banco

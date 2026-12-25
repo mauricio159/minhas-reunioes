@@ -54,6 +54,11 @@ export const FRASES: [string, string][] = [
   ["Card filtro por data", "card|Filtro por data|||||"],
   ["Combinei com @Carla revisar os testes sexta", "combinado|Revisar os testes|2026-12-25T18:00||Carla Dias||"],
   ["Combinado: avaliar o PR em 24h @Bruno hoje", "combinado|Avaliar o PR em 24h|2026-12-24T18:00||Bruno Lima||"],
+  ["Card: tela de login 6h", "card|Tela de login||360|||"],
+  ["Card: publicar a tela às 9h", "card|Publicar a tela|2026-12-25T09:00||||"],
+  ["card relatório sexta 15h", "card|Relatório|2026-12-25T15:00||||"],
+  ["combinado com bruno testar a api hoje", "combinado|Testar a api|2026-12-24T18:00||Bruno Lima||"],
+  ["Combinei com Ana revisar", "tarefa|Combinei com Ana revisar|||||"],
   ["Combinado com o fornecedor", "tarefa|Combinado com o fornecedor|||||"],
 ];
 

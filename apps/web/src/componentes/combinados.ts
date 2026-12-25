@@ -4,7 +4,7 @@ import { banco } from "../dados.ts";
 import { avisar, confirmar } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
 import { desenhar } from "../nucleo/navegacao.ts";
-import { curto, deData, junta } from "../nucleo/texto.ts";
+import { curto, deData, junta, zero } from "../nucleo/texto.ts";
 import type { Pessoa } from "../consultas/pessoas.ts";
 import type { Combinado } from "@sprintos/regras";
 
@@ -36,7 +36,11 @@ const linha = (c: Combinado) =>
             : c.estado === 2
               ? "Não cumprido"
               : c.prazo
-                ? (vencido(c) ? "Venceu em " : "Até ") + curto(c.prazo)
+                ? vencido(c)
+                  ? "Venceu em " + curto(c.prazo)
+                  : zero(c.prazo).getTime() === zero(Date.now()).getTime()
+                    ? "Vence hoje"
+                    : "Até " + curto(c.prazo)
                 : "Sem prazo",
           "combinado em " + curto(c.criado),
           banco.um("sprint", c.sprint)?.nome,

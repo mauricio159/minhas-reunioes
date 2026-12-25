@@ -43,6 +43,8 @@ const DIA_SOLTO = new RegExp(
 const FAIXA =
   /(^|\s)(?:das |de )?(\d{1,2})(?:h(\d{2})?|:(\d{2})) ?(?:as|a|ate|-) ?(\d{1,2})(?:h(\d{2})?|:(\d{2}))(?=\s|$|[,.])/;
 
+const ESTIMATIVA = /(?<!\b(?:as|ate|a|em|das|de))(^|\s)(?:de )?(\d{1,2}) ?h(?:oras?)?(\d{2})?(?=\s|$|[,.])/;
+
 /** Sem acento e em minúsculas, com o mesmo número de letras do original. */
 const plano = (s: string) =>
   [...s]
@@ -53,7 +55,7 @@ const plano = (s: string) =>
     .join("");
 
 /** O nome citado depois de @ ou #: vale o começo, e o mais comprido ganha. Devolve posição e quantas letras usou. */
-function citado(resto: string, nomes: string[]): [number, number] {
+function citado(resto: string, nomes: string[], inteiro = false): [number, number] {
   const alvo = plano(resto);
   let melhor: [number, number] = [-1, 0],
     empate = false;
@@ -74,6 +76,7 @@ function citado(resto: string, nomes: string[]): [number, number] {
   });
   // Duas pessoas com o mesmo primeiro nome: não escolhe por ninguém.
   if (melhor[0] >= 0) return empate ? [-1, 0] : melhor;
+  if (inteiro) return melhor;
   // Começo do nome, se só um serve: "@bru" é Bruno.
   const pedaco = /^[a-z0-9]{2,}/.exec(alvo)?.[0];
   if (!pedaco) return melhor;
@@ -121,6 +124,17 @@ export function capturar(
     return m;
   };
 
+  // "Combinado com Bruno testar a API": o nome conhecido, sem @, já diz com quem foi.
+  const com = /^(?:combinado|combinei|combinamos) com (?!@)/.exec(plano(s));
+  if (com && (!tipo || tipo === "combinado")) {
+    const [qual, n] = citado(s.slice(com[0].length), pessoas, true),
+      resto = s.slice(com[0].length + n).trim();
+    if (qual >= 0 && resto) {
+      s = resto;
+      c.pessoa = qual;
+      tipo = "combinado";
+    }
+  }
   const certo = TIPOS.find(
     ([t, r]) =>
       achar(new RegExp(`^${r} ?: ?(?=\\S)`)) ||
@@ -175,6 +189,10 @@ export function capturar(
     const n = SEMANA.indexOf(x[2]!);
     data = dia0(agora, (n - hoje.getDay() + 7) % 7 || 7);
   }
+
+  // Num card, "6h" é o tamanho do trabalho. Com "às", ou junto de uma data, continua sendo a hora.
+  if (c.tipo === "card" && !data && !c.minutos && (x = achar(ESTIMATIVA)))
+    c.minutos = Number(x[2]) * 60 + Number(x[3] || 0);
 
   let hr = -1,
     mi = 0;
