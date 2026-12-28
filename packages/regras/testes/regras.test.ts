@@ -296,3 +296,9 @@ describe("backlog", () => {
     assert.equal(R.bloqueado(volta), false);
   });
 });
+
+test("pontos: soma os prontos e o total; card sem pontos conta zero", () => {
+  const l = [{ status: "DONE", pontos: 3 }, { status: "TODO", pontos: 5 }, { status: "DOING" }] as Card[];
+  assert.deepEqual(R.pontos(l), { feitos: 3, total: 8 });
+  assert.deepEqual(R.pontos([]), { feitos: 0, total: 0 });
+});

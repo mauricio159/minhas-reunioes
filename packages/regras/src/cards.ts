@@ -107,3 +107,9 @@ export function conferir(c: Card) {
     if (x.f && x.f < x.i) return "Um registro termina antes de começar";
   return "";
 }
+
+/** Pontos prontos e pontos no total. Zero no total = a equipe não pontua os cards. */
+export const pontos = (l: Pick<Card, "pontos" | "status">[]) => {
+  const soma = (x: typeof l) => x.reduce((a, c) => a + (Number(c.pontos) || 0), 0);
+  return { feitos: soma(l.filter((c) => c.status === "DONE")), total: soma(l) };
+};

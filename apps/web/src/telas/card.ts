@@ -370,6 +370,19 @@ export function abrirCard(id: string) {
           ),
           h(
             "label",
+            "Pontos",
+            h("input", {
+              type: "number",
+              min: 0,
+              max: 100,
+              step: "0.5",
+              placeholder: "Sem pontos",
+              value: c.pontos || "",
+              onchange: (e) => salvar({ pontos: Math.max(0, Number(e.target.value) || 0) }),
+            }),
+          ),
+          h(
+            "label",
             "Horas extras feitas neste card",
             h("input", {
               type: "number",

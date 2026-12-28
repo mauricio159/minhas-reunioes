@@ -54,6 +54,9 @@ export const diaHora = (ms: number) => nomeDia(ms) + ", " + hora(ms);
 
 export const conta = (n: number, um: string, varios: string) => n + " " + (n === 1 ? um : varios);
 
+/** Pontos do card, como "1 ponto" ou "3 pontos". */
+export const pts = (n: number) => nt(n) + (n === 1 ? " ponto" : " pontos");
+
 export const junta = (...p: unknown[]) => p.filter(Boolean).join(" · ");
 
 export const paraCampo = (ms: number | undefined) => {

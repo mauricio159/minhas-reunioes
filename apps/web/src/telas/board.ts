@@ -19,7 +19,7 @@ import { banco } from "../dados.ts";
 import { bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
 import { desenhar, ir } from "../nucleo/navegacao.ts";
-import { conta, curto, hs, junta } from "../nucleo/texto.ts";
+import { conta, curto, hs, junta, nt, pts } from "../nucleo/texto.ts";
 import { abrirCard, mudarStatus } from "./card.ts";
 import { dentroDaSprint, semEquipe, semSprint } from "./painel/sprint.ts";
 import { objetivo } from "./retro.ts";
@@ -34,6 +34,7 @@ export function telaBoard() {
   const ms = membros(eq),
     n = numeros(s, eq),
     pv = prever(s, eq, n),
+    soma = Regras.pontos(n.cs),
     excesso = Regras.acimaDoLimite(n.cs, Regras.limiteDe(eq));
   const passa = (c: Card) =>
     (!ui.filtroDev || (ui.filtroDev === "-" ? !c.dev : c.dev === ui.filtroDev)) &&
@@ -83,7 +84,11 @@ export function telaBoard() {
   return [
     topo(
       "Board",
-      junta(nomeSprint(s), conta(n.faltam, "dia útil restante", "dias úteis restantes")),
+      junta(
+        nomeSprint(s),
+        conta(n.faltam, "dia útil restante", "dias úteis restantes"),
+        soma.total > 0 && `${nt(soma.feitos)} de ${pts(soma.total)}`,
+      ),
       filtro("Dev", ui.filtroDev, ms, (v) => (ui.filtroDev = v)),
       filtro(
         "QA",
@@ -125,6 +130,7 @@ export function cardBoard(c: Card, n: Numeros, eq: Equipe) {
     ),
     h(
       "div.selos",
+      Number(c.pontos) > 0 && selo(pts(Number(c.pontos))),
       tr && selo("Bloqueado", "ruim"),
       c.retrabalhos?.length > 0 && selo(conta(c.retrabalhos.length, "bug", "bugs")),
       c.transbordos > 0 && selo("Veio da sprint anterior"),

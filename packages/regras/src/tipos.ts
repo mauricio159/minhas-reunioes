@@ -214,6 +214,8 @@ export interface Card extends Registro {
   /** SAFe: a feature que este card ajuda a entregar. */
   feature?: string | null;
   estimativa?: number;
+  /** Tamanho relativo dado pela equipe no planejamento; 0 = sem pontos. */
+  pontos?: number;
   extra?: number;
 }
 

@@ -10,7 +10,7 @@ import { avisar } from "../nucleo/avisos.ts";
 import { bt, h } from "../nucleo/dom.ts";
 import { ui } from "../nucleo/estado.ts";
 import { desenhar, ir } from "../nucleo/navegacao.ts";
-import { conta, curto, hs, junta } from "../nucleo/texto.ts";
+import { conta, curto, hs, junta, pts } from "../nucleo/texto.ts";
 import { abrirCard } from "./card.ts";
 import { editarProjeto } from "./projeto.ts";
 import type { Card, Sprint } from "@sprintos/regras";
@@ -97,6 +97,7 @@ export function telaBacklog(): Filho[] {
                   junta(
                     banco.um("feature", c.feature)?.nome,
                     Number(c.estimativa) > 0 ? hs(Number(c.estimativa)) : "sem estimativa",
+                    Number(c.pontos) > 0 && pts(Number(c.pontos)),
                     c.prazo > 0 && "prazo " + curto(c.prazo),
                     c.inicio > 0
                       ? "começou em " + curto(c.inicio) + ", parado"
